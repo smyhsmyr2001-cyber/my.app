@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إدارة التوزيع والمخازن</title>
+  <title>البركة لتوزيع المواد الغذائية</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background-color: #eef2f6; }
+    body { font-family: Tahoma, Arial, sans-serif; background: linear-gradient(180deg, #e7edf4 0%, #f4f7fa 100%); }
+    .bg-white.rounded-2xl { box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08); }
     .icon-btn { transition: transform 0.12s ease, background-color 0.15s ease; }
     .icon-btn:active { transform: scale(0.96); }
     .pill-scroll::-webkit-scrollbar { display: none; }
@@ -116,7 +118,8 @@
         <div class="w-14 h-14 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-lg">
           <svg class="w-7 h-7"><use href="#ico-warehouse"></use></svg>
         </div>
-        <h1 class="text-lg font-extrabold text-slate-900">إدارة التوزيع والمخازن</h1>
+        <h1 class="text-lg font-extrabold text-slate-900">البركة لتوزيع المواد الغذائية</h1>
+        <p class="text-xs font-bold text-amber-600" dir="ltr">01094872736</p>
         <p class="text-xs text-slate-500">مزامنة فورية وحفظ آمن لبياناتك</p>
       </div>
 
@@ -139,14 +142,14 @@
   <div id="appShell" class="hidden">
 
     <!-- Top Icon Header -->
-    <header class="bg-slate-900 text-white px-4 py-3 sticky top-0 z-20 flex justify-between items-center shadow-md">
+    <header class="bg-gradient-to-l from-slate-950 via-slate-900 to-emerald-950 text-white px-4 py-3 sticky top-0 z-20 flex justify-between items-center shadow-lg border-b border-amber-500/30">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
-          <svg class="w-5 h-5"><use href="#ico-warehouse"></use></svg>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow font-black text-base">
+          ب
         </div>
         <div>
-          <h1 class="text-sm font-extrabold">التوزيع والمخازن</h1>
-          <p id="userSyncBar" class="text-[11px] text-emerald-300">• متصل</p>
+          <h1 class="text-sm font-extrabold tracking-tight text-amber-300">البركة لتوزيع المواد الغذائية</h1>
+          <p class="text-[10px] text-slate-300 font-bold">هاتف: 01094872736 <span id="userSyncBar" class="text-emerald-300 mr-1">• متصل</span></p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -561,7 +564,7 @@
             <p id="finTodaySalesVal" class="text-sm font-extrabold text-slate-800 mt-1">0.00 ج.م</p>
           </div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-[11px] text-slate-500 font-bold">صافي ربح اليوم</p>
+            <p class="text-[11px] text-slate-500 font-bold">ربح مبيعات اليوم</p>
             <p id="finProfitVal" class="text-sm font-extrabold text-emerald-700 mt-1">0.00 ج.م</p>
           </div>
           <div class="col-span-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex justify-between items-center">
@@ -590,15 +593,26 @@
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-rose-800 mb-2.5">مصروف جديد</h3>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-rose-800">مصروف جديد (يُخصم من الرصيد النقدي)</h3>
+            <span id="expTotalAllBadge" class="text-[11px] font-extrabold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">الإجمالي: 0.00 ج.م</span>
+          </div>
           <form onsubmit="submitExpense(event)" class="space-y-2.5">
-            <input type="text" id="expTitleInput" placeholder="بند المصروف *" required class="w-full p-2 border border-slate-300 rounded-xl text-sm">
+            <input type="text" id="expTitleInput" placeholder="بند المصروف (بنزين، تحميل، صيانة...) *" required class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
             <div class="flex gap-2">
-              <input type="number" min="0.01" step="0.01" id="expAmountInput" placeholder="المبلغ *" required class="flex-1 p-2 border border-slate-300 rounded-xl text-sm">
-              <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold">خصم</button>
+              <input type="number" min="0.01" step="0.01" id="expAmountInput" placeholder="المبلغ *" required class="flex-1 p-2.5 border border-slate-300 rounded-xl text-sm">
+              <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold">خصم من النقدي</button>
             </div>
           </form>
+
+          <div class="border-t pt-2.5">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="text-xs font-extrabold text-slate-800">سجل المصاريف المحفوظة</h4>
+              <span id="expCountBadge" class="text-[11px] bg-slate-200 px-2 py-0.5 rounded-full font-bold">0</span>
+            </div>
+            <div id="expensesHistoryList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+          </div>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -791,12 +805,34 @@
     </div>
   </div>
 
+  <!-- ================= HIDDEN RECEIPT IMAGE CANVAS ================= -->
+  <div id="receiptRenderHost" style="position:fixed;left:-9999px;top:0;width:390px;z-index:-1;pointer-events:none;"></div>
+
+  <!-- ================= RECEIPT IMAGE PREVIEW & SHARE MODAL ================= -->
+  <div id="receiptImgModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-3 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full max-h-[92vh] overflow-y-auto p-4 shadow-2xl space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900">صورة ريسيت الفاتورة</h3>
+        <button type="button" onclick="closeReceiptImgModal()" class="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-bold">إغلاق</button>
+      </div>
+      <div class="bg-slate-100 p-2 rounded-xl border border-slate-200 flex justify-center">
+        <img id="receiptPreviewImg" alt="ريسيت الفاتورة" class="w-full rounded-lg shadow-sm border border-slate-300 bg-white">
+      </div>
+      <p id="receiptShareHint" class="text-[11px] text-slate-500 text-center">اضغط «مشاركة الصورة» لإرسالها مباشرة للواتساب أو احفظها كصورة.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="shareReceiptImgBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold">مشاركة الصورة</button>
+        <button type="button" id="downloadReceiptImgBtn" class="bg-blue-700 hover:bg-blue-800 text-white py-2.5 rounded-xl text-xs font-bold">حفظ PNG</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= SALES INVOICE MODAL ================= -->
   <div id="invModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-4 shadow-2xl space-y-3">
-      <div class="text-center border-b pb-2">
-        <h2 class="text-base font-extrabold">فاتورة مبيعات</h2>
-        <p id="mCode" class="text-xs text-slate-500"></p>
+      <div class="text-center border-b pb-2 bg-gradient-to-l from-slate-900 to-emerald-950 text-white -mx-4 -mt-4 p-3.5 rounded-t-2xl">
+        <h2 class="text-base font-extrabold text-amber-300">البركة لتوزيع المواد الغذائية</h2>
+        <p class="text-[11px] text-slate-200 font-bold">هاتف: 01094872736</p>
+        <p id="mCode" class="text-xs text-emerald-300 font-bold mt-0.5"></p>
       </div>
       <div class="text-xs space-y-1 bg-slate-50 p-2.5 rounded-xl border">
         <p><strong>التاجر:</strong> <span id="mMerchant"></span></p>
@@ -822,7 +858,8 @@
       </div>
       <div class="grid grid-cols-2 gap-2 pt-2 border-t">
         <button type="button" onclick="printInvoiceNow()" class="bg-blue-700 hover:bg-blue-800 text-white py-2.5 rounded-xl text-xs font-bold">طباعة</button>
-        <button type="button" id="mWaBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold">واتساب</button>
+        <button type="button" id="mWaBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold">إرسال ريسيت صورة</button>
+        <button type="button" id="mImgPreviewBtn" class="bg-teal-700 hover:bg-teal-800 text-white py-2.5 rounded-xl text-xs font-bold">معاينة صورة</button>
         <button type="button" id="mDlBtn" class="col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-xs font-bold">تحميل ملف</button>
         <button type="button" id="mEditBtn" class="col-span-2 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl text-xs font-bold">تعديل</button>
         <button type="button" onclick="closeInvModal()" class="col-span-2 bg-slate-600 text-white py-2 rounded-xl text-xs font-bold">إغلاق</button>
@@ -1015,10 +1052,14 @@
           return;
         }
 
-        if ((remote.updatedAt || 0) >= (local.updatedAt || 0)) {
+        if ((remote.updatedAt || 0) > (local.updatedAt || 0)) {
           state = remote;
           saveLocalState();
-          if (forceRender) refreshActiveView();
+          if (forceRender) {
+            const activeEl = document.activeElement;
+            const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
+            if (!isTyping) refreshActiveView();
+          }
           document.getElementById('userSyncBar').textContent = `${currentUsername} • محدث`;
         }
       } catch (e) {
@@ -2240,12 +2281,17 @@
     // ================= SALES INVOICES =================
     function fillMerchantSelect() {
       const sel = document.getElementById('invMerchantSelect');
+      if (!sel) return;
+      const prevVal = sel.value;
       if (!state.merchants.length) {
         sel.innerHTML = '<option value="">-- أضف تاجراً أولاً --</option>';
         return;
       }
       sel.innerHTML = '<option value="">-- اختر التاجر --</option>' +
         state.merchants.map(m => `<option value="${m.id}">${m.name}${m.area ? ' - ' + m.area : ''}</option>`).join('');
+      if (prevVal && state.merchants.some(m => String(m.id) === String(prevVal))) {
+        sel.value = prevVal;
+      }
     }
 
     function addByBarcode() {
@@ -2614,6 +2660,7 @@
       `).join('');
 
       document.getElementById('mWaBtn').onclick = () => sendWhatsApp(inv);
+      document.getElementById('mImgPreviewBtn').onclick = () => openReceiptImageModal(inv);
       document.getElementById('mDlBtn').onclick = () => downloadInvoiceFile(inv);
       document.getElementById('mEditBtn').onclick = () => startEditInvoice(inv.id);
 
@@ -2631,6 +2678,8 @@
 
     function buildInvoiceText(inv) {
       const lines = [
+        `البركة لتوزيع المواد الغذائية`,
+        `هاتف: 01094872736`,
         `فاتورة #${inv.code}`,
         `التاجر: ${inv.merchName}`,
         `المنطقة: ${inv.merchArea || '-'}`,
@@ -2675,7 +2724,7 @@
         <style>body{font-family:Arial,Tahoma,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}@media print{.noprint{display:none}}</style></head>
         <body>
           <div class="noprint" style="margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 14px;font-weight:bold;">طباعة</button></div>
-          <h3 style="text-align:center;margin:0;">فاتورة مبيعات #${inv.code}</h3>
+          <h2 style="text-align:center;margin:0;">البركة لتوزيع المواد الغذائية</h2><p style="text-align:center;margin:2px 0 8px;font-weight:bold;">هاتف: 01094872736 | فاتورة مبيعات #${inv.code}</p>
           <p style="font-size:13px;"><strong>التاجر:</strong> ${inv.merchName} | <strong>المنطقة:</strong> ${inv.merchArea || '-'}<br>
           <strong>التاريخ:</strong> ${inv.dateStr || ''} | <strong>الزيارة القادمة:</strong> ${inv.nextVisit || '-'}</p>
           <table><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">الصنف</th><th style="border:1px solid #cbd5e1;padding:6px;">الكمية</th><th style="border:1px solid #cbd5e1;padding:6px;">السعر</th><th style="border:1px solid #cbd5e1;padding:6px;">الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
@@ -2689,13 +2738,197 @@
       setTimeout(() => { try { w.print(); } catch (e) {} }, 250);
     }
 
-    function sendWhatsApp(inv) {
-      let phone = (inv.merchPhone || '').replace(/\D/g, '');
+    let lastGeneratedReceiptBlob = null;
+    let lastGeneratedReceiptDataUrl = '';
+    let lastGeneratedReceiptCode = '';
+
+    function buildReceiptCardHTML(inv) {
+      const rows = (inv.items || []).map(it => {
+        const line = Number(it.lineTotal || ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0))).toFixed(2);
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed #cbd5e1;font-size:12px;">
+            <div style="flex:1;text-align:right;">
+              <div style="font-weight:800;color:#0f172a;line-height:1.35;">${it.name}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">${it.qty} ${it.unit === 'carton' ? 'كرتونة' : 'علبة'} × ${Number(it.unitPrice).toFixed(2)}</div>
+            </div>
+            <div style="font-weight:800;color:#0f172a;white-space:nowrap;">${line} ج.م</div>
+          </div>
+        `;
+      }).join('');
+
+      const remVal = Number(inv.remaining || 0);
+      const statusBadge = remVal <= 0
+        ? `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">خالص</span>`
+        : `<span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">آجل: ${remVal.toFixed(2)} ج.م</span>`;
+
+      return `
+        <div id="receiptCardBox" dir="rtl" style="width:370px;background:#ffffff;color:#0f172a;font-family:Tahoma,Arial,sans-serif;border:2px solid #0f172a;border-radius:16px;padding:16px;box-sizing:border-box;">
+          <div style="text-align:center;background:linear-gradient(135deg,#0f172a,#064e3b);color:#ffffff;border-radius:12px;padding:12px 10px;margin-bottom:10px;">
+            <div style="font-size:16px;font-weight:900;color:#fcd34d;">البركة لتوزيع المواد الغذائية</div>
+            <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-top:2px;">هاتف: 01094872736</div>
+            <div style="font-size:11px;font-weight:700;color:#6ee7b7;margin-top:4px;">فاتورة مبيعات رقم: #${inv.code}</div>
+            <div style="margin-top:6px;">${statusBadge}</div>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.65;margin-bottom:10px;">
+            <div><strong>التاجر:</strong> ${inv.merchName || '-'}</div>
+            <div><strong>المنطقة:</strong> ${inv.merchArea || '-'}</div>
+            <div><strong>التاريخ:</strong> ${inv.dateStr || inv.iso || '-'}</div>
+            <div><strong>الزيارة القادمة:</strong> ${inv.nextVisit || '-'}</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#334155;background:#e2e8f0;padding:6px 8px;border-radius:8px;">
+            <span>الصنف والكمية</span>
+            <span>الإجمالي</span>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            ${rows}
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#0f172a;">
+              <span>الإجمالي الكلي:</span>
+              <span>${Number(inv.grandTotal || 0).toFixed(2)} ج.م</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;color:#15803d;">
+              <span>المدفوع:</span>
+              <span>${Number(inv.paid || 0).toFixed(2)} ج.م</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;color:#b91c1c;">
+              <span>المتبقي (الآجل):</span>
+              <span>${Number(inv.remaining || 0).toFixed(2)} ج.م</span>
+            </div>
+          </div>
+
+          <div style="text-align:center;font-size:10px;color:#64748b;margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:7px;">
+            شكراً لتعاملكم معنا
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderInvoiceReceiptImage(inv) {
+      const host = document.getElementById('receiptRenderHost');
+      host.innerHTML = buildReceiptCardHTML(inv);
+      const cardEl = document.getElementById('receiptCardBox');
+
+      if (typeof html2canvas === 'function' && cardEl) {
+        const canvas = await html2canvas(cardEl, {
+          scale: 2.5,
+          backgroundColor: '#ffffff',
+          useCORS: true
+        });
+        lastGeneratedReceiptDataUrl = canvas.toDataURL('image/png');
+        lastGeneratedReceiptCode = inv.code || 'invoice';
+        lastGeneratedReceiptBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        return { dataUrl: lastGeneratedReceiptDataUrl, blob: lastGeneratedReceiptBlob };
+      }
+
+      // Fallback SVG-to-Canvas if html2canvas is unavailable
+      const svgWidth = 380;
+      const itemLines = (inv.items || []).map(it => {
+        const line = Number(it.lineTotal || ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0))).toFixed(2);
+        return `${it.name} (${it.qty} ${it.unit === 'carton' ? 'ك' : 'ع'}) = ${line}`;
+      });
+      const svgHeight = 270 + (itemLines.length * 24);
+      const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const itemsSvg = itemLines.map((txt, idx) =>
+        `<text x="360" y="${155 + idx * 24}" text-anchor="end" font-size="12" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">${esc(txt)}</text>`
+      ).join('');
+      const totY = 175 + itemLines.length * 24;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}">
+        <rect width="100%" height="100%" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <text x="190" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">البركة لتوزيع المواد الغذائية | 01094872736 - فاتورة #${esc(inv.code)}</text>
+        <text x="360" y="60" text-anchor="end" font-size="12" fill="#1e293b" font-family="Tahoma,Arial,sans-serif">التاجر: ${esc(inv.merchName)}</text>
+        <text x="360" y="80" text-anchor="end" font-size="12" fill="#475569" font-family="Tahoma,Arial,sans-serif">المنطقة: ${esc(inv.merchArea || '-')} | التاريخ: ${esc(inv.iso || '')}</text>
+        <line x1="20" y1="96" x2="360" y2="96" stroke="#cbd5e1" stroke-dasharray="4,4"/>
+        ${itemsSvg}
+        <line x1="20" y1="${totY - 12}" x2="360" y2="${totY - 12}" stroke="#0f172a"/>
+        <text x="360" y="${totY + 8}" text-anchor="end" font-size="13" font-weight="bold" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">الإجمالي: ${Number(inv.grandTotal || 0).toFixed(2)} ج.م</text>
+        <text x="360" y="${totY + 28}" text-anchor="end" font-size="12" font-weight="bold" fill="#15803d" font-family="Tahoma,Arial,sans-serif">المدفوع: ${Number(inv.paid || 0).toFixed(2)} ج.م</text>
+        <text x="360" y="${totY + 48}" text-anchor="end" font-size="12" font-weight="bold" fill="#b91c1c" font-family="Tahoma,Arial,sans-serif">الآجل: ${Number(inv.remaining || 0).toFixed(2)} ج.م</text>
+      </svg>`;
+      const canvas = document.createElement('canvas');
+      canvas.width = svgWidth * 2;
+      canvas.height = svgHeight * 2;
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      await new Promise((resolve, reject) => {
+        img.onload = () => {
+          ctx.scale(2, 2);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+      lastGeneratedReceiptDataUrl = canvas.toDataURL('image/png');
+      lastGeneratedReceiptCode = inv.code || 'invoice';
+      lastGeneratedReceiptBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      return { dataUrl: lastGeneratedReceiptDataUrl, blob: lastGeneratedReceiptBlob };
+    }
+
+    function downloadLastReceiptImage() {
+      if (!lastGeneratedReceiptDataUrl) return;
+      const a = document.createElement('a');
+      a.href = lastGeneratedReceiptDataUrl;
+      a.download = `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`;
+      a.click();
+    }
+
+    async function shareLastReceiptImage(inv = null) {
+      if (!lastGeneratedReceiptBlob && inv) {
+        await renderInvoiceReceiptImage(inv);
+      }
+      if (!lastGeneratedReceiptBlob) return;
+
+      const fileName = `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`;
+      const file = new File([lastGeneratedReceiptBlob], fileName, { type: 'image/png' });
+
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `ريسيت فاتورة #${lastGeneratedReceiptCode || ''}`
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback when browser does not support sharing image files directly: download PNG & open WhatsApp chat
+      downloadLastReceiptImage();
+      let phone = ((inv && inv.merchPhone) || '').replace(/\D/g, '');
       if (phone.startsWith('01') && phone.length === 11) phone = '2' + phone;
-      const url = phone
-        ? `https://wa.me/${phone}?text=${encodeURIComponent(buildInvoiceText(inv))}`
-        : `https://wa.me/?text=${encodeURIComponent(buildInvoiceText(inv))}`;
-      window.open(url, '_blank', 'noopener');
+      const waUrl = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+      alert('تم تحميل صورة الريسيت (PNG)؛ افتح واتساب وأرفق الصورة من المعرض/التنزيلات.');
+      window.open(waUrl, '_blank', 'noopener');
+    }
+
+    async function openReceiptImageModal(inv) {
+      const { dataUrl } = await renderInvoiceReceiptImage(inv);
+      document.getElementById('receiptPreviewImg').src = dataUrl;
+      document.getElementById('downloadReceiptImgBtn').onclick = () => downloadLastReceiptImage();
+      document.getElementById('shareReceiptImgBtn').onclick = () => shareLastReceiptImage(inv);
+      const modal = document.getElementById('receiptImgModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptImgModal() {
+      const modal = document.getElementById('receiptImgModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function sendWhatsApp(inv) {
+      await openReceiptImageModal(inv);
+      await shareLastReceiptImage(inv);
     }
 
     // ================= FINANCE & DAILY SALES/PURCHASES/PROFIT =================
@@ -2715,13 +2948,56 @@
       const amount = parseFloat(document.getElementById('expAmountInput').value);
       if (!title || isNaN(amount) || amount <= 0) return;
       const iso = todayISO();
-      state.expenses.unshift({ id: 'ex_' + Date.now(), title, amount: Number(amount.toFixed(2)), iso });
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      state.expenses.unshift({ id: 'ex_' + Date.now(), title, amount: Number(amount.toFixed(2)), iso, timeStr });
       setBalance(getBalance() - amount);
       logLedger('expense', `مصروف: ${title}`, amount, iso);
       await pushCloudState();
       document.getElementById('expTitleInput').value = '';
       document.getElementById('expAmountInput').value = '';
       renderFinance();
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm('حذف هذا المصروف وإرجاع قيمته للرصيد النقدي؟')) return;
+      const target = state.expenses.find(x => String(x.id) === String(id));
+      if (!target) return;
+      const amt = parseFloat(target.amount) || 0;
+      setBalance(getBalance() + amt);
+      logLedger('adjust', `إلغاء مصروف: ${target.title}`, amt, todayISO());
+      state.expenses = state.expenses.filter(x => String(x.id) !== String(id));
+      await pushCloudState();
+      renderFinance();
+    }
+
+    function renderExpensesHistory() {
+      const listBox = document.getElementById('expensesHistoryList');
+      const countBadge = document.getElementById('expCountBadge');
+      const totalBadge = document.getElementById('expTotalAllBadge');
+      if (!listBox) return;
+
+      const totalAll = state.expenses.reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+      if (countBadge) countBadge.textContent = state.expenses.length;
+      if (totalBadge) totalBadge.textContent = `الإجمالي: ${totalAll.toFixed(2)} ج.م`;
+
+      if (!state.expenses.length) {
+        listBox.innerHTML = '<p class="text-center text-xs text-slate-400 py-3 border border-dashed rounded-xl">لا توجد مصاريف مسجلة بعد</p>';
+        return;
+      }
+
+      listBox.innerHTML = state.expenses.map(ex => `
+        <div class="flex justify-between items-center bg-rose-50/70 p-2.5 rounded-xl border border-rose-200 text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${ex.title}</p>
+            <p class="text-[10px] text-slate-500">${ex.timeStr || ex.iso || ''}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-rose-700">${Number(ex.amount || 0).toFixed(2)} ج.م</span>
+            <button type="button" onclick="deleteExpense('${ex.id}')" class="bg-rose-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderDailySummary() {
@@ -2757,18 +3033,19 @@
       }
 
       box.innerHTML = days.map(day => {
-        const netProfit = day.grossProfit - day.expenses;
+        const salesProfit = day.grossProfit;
         return `
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
             <div class="flex justify-between items-center">
               <span class="font-extrabold text-slate-900">${day.date}</span>
-              <span class="font-extrabold px-2 py-0.5 rounded-lg ${netProfit >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">ربح: ${netProfit.toFixed(2)} ج.م</span>
+              <span class="font-extrabold px-2 py-0.5 rounded-lg ${salesProfit >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">ربح: ${salesProfit.toFixed(2)} ج.م</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5 bg-white p-2 rounded-lg border text-[11px]">
               <div>مبيعات: <strong>${day.sales.toFixed(2)}</strong></div>
               <div>محصّل: <strong class="text-emerald-700">${day.paid.toFixed(2)}</strong></div>
               <div>آجل: <strong class="text-rose-700">${day.credit.toFixed(2)}</strong></div>
               <div>مشتريات: <strong class="text-indigo-800">${day.purchases.toFixed(2)}</strong></div>
+              <div class="col-span-2 text-rose-700">مصاريف اليوم (من النقدي): <strong>${day.expenses.toFixed(2)} ج.م</strong></div>
             </div>
           </div>
         `;
@@ -2790,7 +3067,6 @@
       const todayCollected = todayInvs.reduce((s, x) => s + (parseFloat(x.paid) || 0), 0);
       const grossProfit = todayInvs.reduce((s, x) => s + (parseFloat(x.profit) || 0), 0);
       const expenses = state.expenses.filter(x => (x.iso || '') === today).reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
-      const netProfit = grossProfit - expenses;
 
       document.getElementById('finCashBalanceVal').textContent = `${cashBalance.toFixed(2)} ج.م`;
       document.getElementById('finTotalBalanceVal').textContent = `${totalBalance.toFixed(2)} ج.م`;
@@ -2800,7 +3076,9 @@
       document.getElementById('finSupplierCreditVal').textContent = `${supplierCredit.toFixed(2)} ج.م`;
       document.getElementById('finTodaySalesVal').textContent = `${todayCollected.toFixed(2)} ج.م`;
       document.getElementById('finExpensesVal').textContent = `${expenses.toFixed(2)} ج.م`;
-      document.getElementById('finProfitVal').textContent = `${netProfit.toFixed(2)} ج.م`;
+      document.getElementById('finProfitVal').textContent = `${grossProfit.toFixed(2)} ج.م`;
+
+      renderExpensesHistory();
 
       renderDailySummary();
 
