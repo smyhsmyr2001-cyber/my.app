@@ -3345,12 +3345,7 @@
 
       const fileName = `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`;
 
-      // أولاً: نحمّل الصورة على الجهاز دايماً لضمان حفظها وعدم ضياعها
-      if (currentDataUrl) {
-        triggerImageDownload(currentDataUrl, fileName);
-      }
-
-      // ثانياً: نحاول مشاركة ملف الصورة مباشرة عبر قائمة المشاركة (لو المتصفح بيدعم مشاركة الملفات)
+      // مشاركة ملف الصورة مباشرة عبر قائمة المشاركة بدون تنزيل إجباري يُخرجك من التطبيق
       if (currentBlob && typeof File !== 'undefined' && navigator.share) {
         const file = new File([currentBlob], fileName, { type: 'image/png' });
         const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
@@ -3367,13 +3362,15 @@
         }
       }
 
-      // ثالثاً: لو المتصفح على الكمبيوتر أو مش بيدعم مشاركة الملفات مباشرة، نفتح شات واتساب العميل فوراً بعد تحميل الصورة
-      let phone = ((inv && inv.merchPhone) || '').replace(/\D/g, '');
-      if (phone.startsWith('01') && phone.length === 11) phone = '2' + phone;
-      const waUrl = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-      setTimeout(() => {
-        window.open(waUrl, '_blank', 'noopener');
-      }, 350);
+      // إذا لم تكن مشاركة الملفات مدعومة: ننسخ الصورة للحافظة إن أمكن، ونفتح شات واتساب العميل فقط لو يوجد رقم هاتف
+      await copyImageToClipboardIfSupported(currentBlob);
+      const merch = inv ? state.merchants.find(m => String(m.id) === String(inv.merchId)) : null;
+      const phone = normalizeWaPhone((inv && inv.merchPhone) || (merch && merch.phone) || '');
+      if (phone) {
+        window.open(`https://wa.me/${phone}`, '_blank', 'noopener');
+      } else {
+        triggerImageDownload(currentDataUrl, fileName);
+      }
     }
 
     async function openReceiptImageModal(inv) {
@@ -3438,7 +3435,7 @@
       const imgEl = document.getElementById('receiptPreviewImg');
       if (imgEl && dataUrl) imgEl.src = dataUrl;
 
-      // على الموبايل / المتصفحات الداعمة لمشاركة الملفات: نفتح المشاركة المباشرة لملف الصورة بدون نوافذ إضافية
+      // 1) أولاً: محاولة مشاركة ملف الصورة مباشرة عبر قائمة المشاركة (تعمل على أغلب هواتف أندرويد/آيفون والمتصفحات الحديثة)
       if (blob && typeof File !== 'undefined' && navigator.share) {
         const file = new File([blob], fileName, { type: 'image/png' });
         const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
@@ -3447,33 +3444,31 @@
             await navigator.share({ files: [file] });
             return;
           } catch (err) {
+            // إذا ألغى المستخدم المشاركة أو فشل لأي سبب، لا نُخرجه من البرنامج بل نعرض المعاينة بأمان
             if (err && err.name === 'AbortError') return;
           }
         }
       }
 
-      // على الكمبيوتر / المتصفحات التي لا تدعم مشاركة الملفات مباشرة:
-      // 1) ننسخ الصورة للحافظة (إن أمكن) ونحمّل ملف PNG سريعاً
+      // 2) ثانياً: نسخ الصورة للحافظة إن أمكن، وعرض نافذة المعاينة مع أزرار واضحة (مشاركة / حفظ PNG) دون إجبار التنزيل أو الخروج
       const copied = await copyImageToClipboardIfSupported(blob);
-      if (dataUrl) {
-        triggerImageDownload(dataUrl, fileName);
-      }
+      document.getElementById('downloadReceiptImgBtn').onclick = () => downloadLastReceiptImage();
+      document.getElementById('shareReceiptImgBtn').onclick = () => shareLastReceiptImage(inv);
 
-      // 2) نفتح شات العميل مباشرة على واتساب بدون أي نص
-      const waUrl = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-      window.open(waUrl, '_blank', 'noopener');
-
-      // 3) نعرض المعاينة بتوضيح سريع (لصق Ctrl+V أو إرفاق الصورة المحفوظة)
       const modal = document.getElementById('receiptImgModal');
       const hintEl = document.getElementById('receiptShareHint');
       if (hintEl) {
         hintEl.textContent = copied
-          ? `تم نسخ الصورة وتنزيلها (${fileName}) — اضغط لصق (Ctrl+V) داخل شات العميل أو ارفق الملف.`
-          : `تم تنزيل الصورة (${fileName}) — ارفقها داخل شات العميل المفتوح.`;
+          ? 'تم نسخ صورة الريسيت للحافظة — يمكنك لصقها مباشرة أو الضغط على «مشاركة الصورة» أو «حفظ PNG».'
+          : 'اختر «مشاركة الصورة» لإرسالها أو «حفظ PNG» لحفظها على جهازك.';
       }
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+      }
+
+      if (phone) {
+        window.open(`https://wa.me/${phone}`, '_blank', 'noopener');
       }
     }
 
