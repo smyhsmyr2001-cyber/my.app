@@ -49,6 +49,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <div class="bg-slate-800 px-2.5 py-1 rounded-lg text-[11px] border border-slate-700">
+                    <span class="text-slate-400">نقدي:</span>
+                    <span class="font-extrabold text-emerald-400" id="headerCashBalance">0.00 ج</span>
+                </div>
                 <button onclick="openBackupModal()"
                     class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-slate-700">
                     <i class="fa-solid fa-shield-halved text-emerald-400"></i>
@@ -170,7 +174,7 @@
                             class="col-span-12 sm:col-span-5 bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold">
                             <option value="">-- اختر صنف من المخزن --</option>
                         </select>
-                        <input id="purItemQty" type="number" min="1" placeholder="الكمية (كرتونة)"
+                        <input id="purItemQty" type="number" min="0.1" step="any" placeholder="الكمية (كرتونة)"
                             class="col-span-4 sm:col-span-2 bg-white border border-slate-300 rounded-lg p-2 text-xs text-center" />
                         <input id="purItemCost" type="number" min="0" step="0.5" placeholder="سعر الشراء"
                             class="col-span-4 sm:col-span-3 bg-white border border-slate-300 rounded-lg p-2 text-xs text-center" />
@@ -273,7 +277,7 @@
                             class="col-span-12 sm:col-span-5 bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold">
                             <option value="">-- اختر صنف متاح --</option>
                         </select>
-                        <input id="saleItemQty" type="number" min="1" placeholder="الكمية"
+                        <input id="saleItemQty" type="number" min="0.1" step="any" placeholder="الكمية"
                             class="col-span-4 sm:col-span-2 bg-white border border-slate-300 rounded-lg p-2 text-xs text-center" />
                         <input id="saleItemPrice" type="number" min="0" step="0.5" placeholder="سعر البيع"
                             class="col-span-4 sm:col-span-3 bg-white border border-slate-300 rounded-lg p-2 text-xs text-center" />
@@ -323,6 +327,22 @@
 
         <!-- 4. تبويب الحسابات والتقارير -->
         <section id="view-reports" class="hidden space-y-3">
+            <div
+                class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs text-slate-500 font-bold">الرصيد النقدي الحالي</div>
+                    <div class="text-xl font-extrabold text-emerald-700" id="repCashBalance">0.00 ج</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <input id="cashAdjAmount" type="number" step="0.01" placeholder="مبلغ"
+                        class="w-24 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+                    <button type="button" onclick="adjustCashBalance(1)"
+                        class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ إيداع</button>
+                    <button type="button" onclick="adjustCashBalance(-1)"
+                        class="bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">- سحب</button>
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="text-xs text-slate-500 mb-1">إجمالي المبيعات</div>
@@ -345,6 +365,11 @@
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
                 <h3 class="text-sm font-extrabold text-slate-900">دليل مواقع التجار والموردين (GPS)</h3>
                 <div id="locationsDirectory" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                <h3 class="text-sm font-extrabold text-slate-900">سجل الحركات النقدية</h3>
+                <div id="ledgerList" class="space-y-1.5 text-xs max-h-60 overflow-y-auto"></div>
             </div>
         </section>
 
@@ -414,8 +439,8 @@
             </div>
             <div class="grid grid-cols-3 gap-2">
                 <div>
-                    <label class="block text-[11px] font-bold mb-1">الرصيد الحالي</label>
-                    <input id="prodStock" type="number" min="0" value="0"
+                    <label class="block text-[11px] font-bold mb-1">الرصيد (كرتونة)</label>
+                    <input id="prodStock" type="number" min="0" step="any" value="0"
                         class="w-full border border-slate-300 rounded-xl p-2 text-sm text-center" />
                 </div>
                 <div>
@@ -521,7 +546,21 @@
             const pLen = Array.isArray(obj.products) ? obj.products.length : 0;
             const purLen = Array.isArray(obj.purchaseInvoices) ? obj.purchaseInvoices.length : 0;
             const salLen = Array.isArray(obj.saleInvoices) ? obj.saleInvoices.length : (Array.isArray(obj.salesInvoices) ? obj.salesInvoices.length : 0);
-            return (pLen + purLen + salLen) > 0;
+            const hasStockOrCash = Number(obj.cashBalance || 0) !== 0 || (Array.isArray(obj.products) && obj.products.some(p => Number(p.stock || p.qty || p.cartons || 0) > 0));
+            return (pLen + purLen + salLen) > 0 || hasStockOrCash;
+        }
+
+        function extractProductStock(p) {
+            if (p.stock !== undefined && p.stock !== null && p.stock !== '') {
+                const rawStock = Number(p.stock);
+                if (p.upc && Number(p.upc) > 1 && rawStock > 0 && p.costCarton !== undefined) {
+                    return Number((rawStock / Number(p.upc)).toFixed(2));
+                }
+                return rawStock;
+            }
+            if (p.cartons !== undefined) return Number(p.cartons || 0);
+            if (p.qty !== undefined) return Number(p.qty || 0);
+            return 0;
         }
 
         function normalizeLoadedData(raw) {
@@ -530,7 +569,7 @@
                 name: p.name || 'صنف بدون اسم',
                 category: p.category || 'other',
                 barcode: p.barcode || '',
-                stock: Number(p.stock ?? (p.upc ? Number(p.stock || 0) / Number(p.upc || 1) : 0) ?? 0),
+                stock: extractProductStock(p),
                 cost: Number(p.cost ?? p.costCarton ?? 0),
                 price: Number(p.price ?? p.sellCarton ?? 0)
             })) : [];
@@ -558,7 +597,10 @@
                     remainingAmount: Number(inv.remainingAmount ?? inv.remaining ?? 0)
                 })) : []);
 
-            return { products, purchaseInvoices, saleInvoices };
+            const cashBalance = Number(raw.cashBalance ?? raw.cash ?? 0);
+            const ledger = Array.isArray(raw.ledger) ? raw.ledger : [];
+
+            return { products, purchaseInvoices, saleInvoices, cashBalance, ledger };
         }
 
         function loadState() {
@@ -570,20 +612,38 @@
                 } catch (e) { }
             }
 
-            // فحص أي مفاتيح أخرى في localStorage تحوي بيانات مخزون أو فواتير
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
                 if (!key || [STORAGE_KEY, BACKUP_MIRROR_KEY, ...LEGACY_KEYS].includes(key)) continue;
                 try {
                     const parsed = JSON.parse(localStorage.getItem(key));
-                    if (parsed && (Array.isArray(parsed.products) || Array.isArray(parsed.purchaseInvoices) || Array.isArray(parsed.saleInvoices) || Array.isArray(parsed.salesInvoices))) {
+                    if (parsed && (Array.isArray(parsed.products) || Array.isArray(parsed.purchaseInvoices) || Array.isArray(parsed.saleInvoices) || Array.isArray(parsed.salesInvoices) || parsed.cashBalance !== undefined)) {
                         candidates.push(parsed);
                     }
                 } catch (e) { }
             }
 
-            const best = candidates.find(hasMeaningfulData) || candidates[0] || {};
-            return normalizeLoadedData(best);
+            // دمج أفضل بيانات من المرشحين بحيث لا يضيع رصيد نقدي أو كمية موجودة في أي مفتاح
+            let merged = { products: [], purchaseInvoices: [], saleInvoices: [], cashBalance: 0, ledger: [] };
+            for (const c of candidates) {
+                const norm = normalizeLoadedData(c);
+                if (!merged.products.length && norm.products.length) merged.products = norm.products;
+                else if (norm.products.length) {
+                    norm.products.forEach(np => {
+                        const idx = merged.products.findIndex(mp => mp.id === np.id || (mp.barcode && mp.barcode === np.barcode) || mp.name === np.name);
+                        if (idx === -1) merged.products.push(np);
+                        else if (Number(merged.products[idx].stock || 0) === 0 && Number(np.stock || 0) > 0) {
+                            merged.products[idx].stock = np.stock;
+                        }
+                    });
+                }
+                if (!merged.purchaseInvoices.length && norm.purchaseInvoices.length) merged.purchaseInvoices = norm.purchaseInvoices;
+                if (!merged.saleInvoices.length && norm.saleInvoices.length) merged.saleInvoices = norm.saleInvoices;
+                if (Number(merged.cashBalance || 0) === 0 && Number(norm.cashBalance || 0) !== 0) merged.cashBalance = norm.cashBalance;
+                if (!merged.ledger.length && norm.ledger.length) merged.ledger = norm.ledger;
+            }
+
+            return merged;
         }
 
         let state = loadState();
@@ -604,6 +664,7 @@
         }
 
         function refreshAll() {
+            document.getElementById('headerCashBalance').textContent = Number(state.cashBalance || 0).toLocaleString() + ' ج';
             renderInventory();
             populateProductDropdowns();
             renderPurchaseHistory();
@@ -899,10 +960,12 @@
             purDraftItems.forEach(line => {
                 const prod = state.products.find(p => p.id === line.productId);
                 if (prod) {
-                    prod.stock = Number(prod.stock || 0) + Number(line.qty);
+                    prod.stock = Number((Number(prod.stock || 0) + Number(line.qty)).toFixed(2));
                     if (line.unitCost > 0) prod.cost = line.unitCost;
                 }
             });
+
+            state.cashBalance = Number((Number(state.cashBalance || 0) - paidAmount).toFixed(2));
 
             const invoice = {
                 id: 'PUR-' + Date.now().toString().slice(-6),
@@ -917,6 +980,14 @@
             };
 
             state.purchaseInvoices.unshift(invoice);
+            state.ledger = state.ledger || [];
+            state.ledger.unshift({
+                id: 'LDG-' + Date.now(),
+                title: `شراء من ${supplierName} (${invoice.id})`,
+                amount: -paidAmount,
+                time: invoice.date
+            });
+
             purDraftItems = [];
             document.getElementById('purSupplier').value = '';
             document.getElementById('purLocation').value = '';
@@ -1071,9 +1142,11 @@
             saleDraftItems.forEach(line => {
                 const prod = state.products.find(p => p.id === line.productId);
                 if (prod) {
-                    prod.stock = Math.max(0, Number(prod.stock || 0) - Number(line.qty));
+                    prod.stock = Math.max(0, Number((Number(prod.stock || 0) - Number(line.qty)).toFixed(2)));
                 }
             });
+
+            state.cashBalance = Number((Number(state.cashBalance || 0) + paidAmount).toFixed(2));
 
             const invoice = {
                 id: 'SAL-' + Date.now().toString().slice(-6),
@@ -1089,6 +1162,14 @@
             };
 
             state.saleInvoices.unshift(invoice);
+            state.ledger = state.ledger || [];
+            state.ledger.unshift({
+                id: 'LDG-' + Date.now(),
+                title: `بيع إلى ${customerName} (${invoice.id})`,
+                amount: paidAmount,
+                time: invoice.date
+            });
+
             saleDraftItems = [];
             document.getElementById('saleCustomer').value = '';
             document.getElementById('saleLocation').value = '';
@@ -1180,13 +1261,33 @@
             modal.classList.remove('flex');
         }
 
-        // --- 4. التقارير ودليل المواقع ---
+        // --- 4. التقارير ودليل المواقع والرصيد النقدي ---
+        function adjustCashBalance(sign) {
+            const amt = Number(document.getElementById('cashAdjAmount').value || 0);
+            if (amt <= 0) {
+                alert('أدخل مبلغاً أكبر من صفر');
+                return;
+            }
+            const delta = sign * amt;
+            state.cashBalance = Number((Number(state.cashBalance || 0) + delta).toFixed(2));
+            state.ledger = state.ledger || [];
+            state.ledger.unshift({
+                id: 'LDG-' + Date.now(),
+                title: sign > 0 ? 'إيداع نقدي يدوي' : 'سحب / مصروف نقدي',
+                amount: delta,
+                time: new Date().toLocaleString('ar-EG')
+            });
+            document.getElementById('cashAdjAmount').value = '';
+            saveState();
+        }
+
         function renderReports() {
             const totalSales = state.saleInvoices.reduce((s, i) => s + Number(i.totalAmount || 0), 0);
             const totalPurchases = state.purchaseInvoices.reduce((s, i) => s + Number(i.totalAmount || 0), 0);
             const netProfit = state.saleInvoices.reduce((s, i) => s + Number(i.profit || 0), 0);
             const debt = state.saleInvoices.reduce((s, i) => s + Number(i.remainingAmount || 0), 0);
 
+            document.getElementById('repCashBalance').textContent = Number(state.cashBalance || 0).toLocaleString() + ' ج';
             document.getElementById('repTotalSales').textContent = totalSales.toLocaleString() + ' ج';
             document.getElementById('repTotalPurchases').textContent = totalPurchases.toLocaleString() + ' ج';
             document.getElementById('repNetProfit').textContent = netProfit.toLocaleString() + ' ج';
@@ -1204,6 +1305,18 @@
           <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border">
             <div><b>${l.name}</b> <span class="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded">${l.type}</span></div>
             <a href="https://maps.google.com/?q=${encodeURIComponent(l.loc)}" target="_blank" class="text-blue-600 font-bold underline">خرائط جوجل</a>
+          </div>
+        `).join('');
+            }
+
+            const ledgerEl = document.getElementById('ledgerList');
+            if (!state.ledger || !state.ledger.length) {
+                ledgerEl.innerHTML = '<p class="text-slate-400">لا توجد حركات نقدية مسجلة بعد.</p>';
+            } else {
+                ledgerEl.innerHTML = state.ledger.map(l => `
+          <div class="flex justify-between items-center bg-slate-50 border rounded-xl p-2">
+            <div><div class="font-bold">${l.title}</div><div class="text-[10px] text-slate-400">${l.time}</div></div>
+            <span class="font-extrabold ${Number(l.amount) >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${Number(l.amount) >= 0 ? '+' : ''}${Number(l.amount).toFixed(2)} ج</span>
           </div>
         `).join('');
             }
@@ -1343,7 +1456,7 @@
             reader.readAsText(file);
         }
 
-        // تهيئة أولية وحفظ البيانات المكتشفة تلقائياً
+        // تهيئة أولية
         document.getElementById('headerDate').textContent = new Date().toLocaleDateString('ar-EG', {
             weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
         });
