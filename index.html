@@ -115,7 +115,7 @@
                     </svg>
                 </div>
                 <h1 class="text-lg font-extrabold text-slate-900">إدارة التوزيع والمخازن</h1>
-                <p class="text-xs text-slate-500">مزامنة فورية بين أجهزتك</p>
+                <p class="text-xs text-slate-500">مزامنة فورية وحفظ آمن لبياناتك</p>
             </div>
 
             <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
@@ -154,7 +154,9 @@
                     <p id="userSyncBar" class="text-[11px] text-emerald-300">• متصل</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="exportUserBackup()" title="تصدير نسخة"
+                    class="icon-btn px-2.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold border border-slate-700">نسخة</button>
                 <button type="button" onclick="syncNow()" title="مزامنة"
                     class="icon-btn w-10 h-10 rounded-xl bg-blue-700 hover:bg-blue-800 flex items-center justify-center">
                     <svg class="w-5 h-5">
@@ -208,7 +210,7 @@
                             <use href="#ico-wallet"></use>
                         </svg>
                     </span>
-                    <span class="text-[11px] font-bold text-slate-700">الأرباح</span>
+                    <span class="text-[11px] font-bold text-slate-700">الرصيد</span>
                 </button>
             </div>
 
@@ -750,6 +752,7 @@
         let currentUsername = '';
         let activePageName = 'invoices';
         let syncTimer = null;
+        let isDirtySaving = false;
 
         let camStream = null;
         let camLoopId = null;
@@ -821,16 +824,44 @@
             return 'dist_v12_acc_' + ukey;
         }
 
+        function normalizeStateObject(raw) {
+            const src = raw && typeof raw === 'object' ? raw : {};
+            const parsedBal = parseFloat(src.balance);
+            return {
+                balance: isNaN(parsedBal) ? 0 : Number(parsedBal.toFixed(2)),
+                products: Array.isArray(src.products) && src.products.length ? src.products : JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+                merchants: Array.isArray(src.merchants) ? src.merchants : [],
+                invoices: Array.isArray(src.invoices) ? src.invoices : [],
+                expenses: Array.isArray(src.expenses) ? src.expenses : [],
+                ledger: Array.isArray(src.ledger) ? src.ledger : [],
+                updatedAt: Number(src.updatedAt) || 0
+            };
+        }
+
+        function hasRichData(obj) {
+            if (!obj) return false;
+            const hasStock = Array.isArray(obj.products) && obj.products.some(p => (parseFloat(p.stockBoxes) || 0) > 0 || (parseFloat(p.sellCarton) || 0) > 0);
+            return (
+                Math.abs(parseFloat(obj.balance) || 0) > 0 ||
+                hasStock ||
+                (Array.isArray(obj.merchants) && obj.merchants.length > 0) ||
+                (Array.isArray(obj.invoices) && obj.invoices.length > 0) ||
+                (Array.isArray(obj.ledger) && obj.ledger.length > 0)
+            );
+        }
+
         function saveLocalState() {
             if (!currentUserKey) return;
-            localStorage.setItem(localAccountKey(currentUserKey), JSON.stringify(state));
+            try {
+                localStorage.setItem(localAccountKey(currentUserKey), JSON.stringify(state));
+            } catch (e) { }
         }
 
         function loadLocalState(ukey) {
             try {
                 const raw = localStorage.getItem(localAccountKey(ukey));
                 if (!raw) return null;
-                return JSON.parse(raw);
+                return normalizeStateObject(JSON.parse(raw));
             } catch (e) {
                 return null;
             }
@@ -838,10 +869,12 @@
 
         async function pushCloudState() {
             if (!currentUserKey) return;
+            isDirtySaving = true;
             state.updatedAt = Date.now();
             saveLocalState();
             if (!isCloudConfigured()) {
                 document.getElementById('userSyncBar').textContent = `${currentUsername} • محلي`;
+                isDirtySaving = false;
                 return;
             }
             try {
@@ -849,23 +882,27 @@
                 document.getElementById('userSyncBar').textContent = `${currentUsername} • متزامن`;
             } catch (e) {
                 document.getElementById('userSyncBar').textContent = `${currentUsername} • تعذر المزامنة`;
+            } finally {
+                isDirtySaving = false;
             }
         }
 
         async function pullCloudState(forceRender = true) {
-            if (!currentUserKey || !isCloudConfigured()) return;
+            if (!currentUserKey || !isCloudConfigured() || isDirtySaving) return;
             try {
-                const remote = await cloudGet(`accounts/${currentUserKey}/data`);
-                if (remote && (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
-                    state = {
-                        balance: parseFloat(remote.balance) || 0,
-                        products: Array.isArray(remote.products) && remote.products.length ? remote.products : JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
-                        merchants: Array.isArray(remote.merchants) ? remote.merchants : [],
-                        invoices: Array.isArray(remote.invoices) ? remote.invoices : [],
-                        expenses: Array.isArray(remote.expenses) ? remote.expenses : [],
-                        ledger: Array.isArray(remote.ledger) ? remote.ledger : [],
-                        updatedAt: remote.updatedAt || Date.now()
-                    };
+                const remoteRaw = await cloudGet(`accounts/${currentUserKey}/data`);
+                if (!remoteRaw) return;
+                const remote = normalizeStateObject(remoteRaw);
+                const local = normalizeStateObject(state);
+
+                // لا نستبدل بيانات غنية محلياً ببيانات فارغة أحدث بالخطأ
+                if (!hasRichData(remote) && hasRichData(local)) {
+                    await pushCloudState();
+                    return;
+                }
+
+                if ((remote.updatedAt || 0) >= (local.updatedAt || 0)) {
+                    state = remote;
                     saveLocalState();
                     if (forceRender) refreshActiveView();
                     document.getElementById('userSyncBar').textContent = `${currentUsername} • محدث`;
@@ -873,6 +910,21 @@
             } catch (e) {
                 document.getElementById('userSyncBar').textContent = `${currentUsername} • غير متصل`;
             }
+        }
+
+        function exportUserBackup() {
+            const payload = {
+                user: currentUsername,
+                exportedAt: new Date().toISOString(),
+                data: state
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_${currentUserKey || 'data'}_${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
         async function handleAuthSubmit(e) {
@@ -900,7 +952,7 @@
                         msg.className = 'text-[11px] text-center text-rose-600 font-bold';
                         return;
                     }
-                    const fresh = {
+                    const fresh = normalizeStateObject({
                         balance: 0,
                         products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
                         merchants: [],
@@ -908,7 +960,7 @@
                         expenses: [],
                         ledger: [],
                         updatedAt: Date.now()
-                    };
+                    });
                     await cloudPut(`accounts/${ukey}/auth`, { username: rawUser, passHash, createdAt: Date.now() });
                     await cloudPut(`accounts/${ukey}/data`, fresh);
                     state = fresh;
@@ -919,28 +971,27 @@
                         return;
                     }
                     const remoteData = await cloudGet(`accounts/${ukey}/data`);
-                    state = remoteData ? {
-                        balance: parseFloat(remoteData.balance) || 0,
-                        products: Array.isArray(remoteData.products) && remoteData.products.length ? remoteData.products : JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
-                        merchants: Array.isArray(remoteData.merchants) ? remoteData.merchants : [],
-                        invoices: Array.isArray(remoteData.invoices) ? remoteData.invoices : [],
-                        expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : [],
-                        ledger: Array.isArray(remoteData.ledger) ? remoteData.ledger : [],
-                        updatedAt: remoteData.updatedAt || Date.now()
-                    } : {
-                        balance: 0,
-                        products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
-                        merchants: [],
-                        invoices: [],
-                        expenses: [],
-                        ledger: [],
-                        updatedAt: Date.now()
-                    };
+                    const localSaved = loadLocalState(ukey);
+                    if (remoteData) {
+                        const normRemote = normalizeStateObject(remoteData);
+                        state = (!hasRichData(normRemote) && localSaved && hasRichData(localSaved)) ? localSaved : normRemote;
+                    } else if (localSaved) {
+                        state = localSaved;
+                    } else {
+                        state = normalizeStateObject({ updatedAt: Date.now() });
+                    }
                 }
             } catch (err) {
-                msg.textContent = 'تعذر الاتصال بقاعدة البيانات السحابية.';
-                msg.className = 'text-[11px] text-center text-rose-600 font-bold';
-                return;
+                const localFallback = loadLocalState(ukey);
+                if (localFallback) {
+                    state = localFallback;
+                    msg.textContent = 'تم الدخول محلياً (تعذر الاتصال بالسحابة مؤقتاً).';
+                    msg.className = 'text-[11px] text-center text-amber-700 font-bold';
+                } else {
+                    msg.textContent = 'تعذر الاتصال بقاعدة البيانات السحابية.';
+                    msg.className = 'text-[11px] text-center text-rose-600 font-bold';
+                    return;
+                }
             }
 
             currentUserKey = ukey;
@@ -2089,7 +2140,8 @@
             if (savedSession && savedSession.ukey) {
                 currentUserKey = savedSession.ukey;
                 currentUsername = savedSession.username || savedSession.ukey;
-                state = loadLocalState(currentUserKey) || state;
+                const localSaved = loadLocalState(currentUserKey);
+                if (localSaved) state = localSaved;
                 enterApp();
                 await pullCloudState(true);
             }
