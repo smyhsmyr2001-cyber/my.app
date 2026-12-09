@@ -3245,42 +3245,66 @@
       return { dataUrl: lastGeneratedReceiptDataUrl, blob: lastGeneratedReceiptBlob };
     }
 
+    function triggerImageDownload(dataUrl, fileName) {
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { document.body.removeChild(a); } catch (e) {}
+      }, 200);
+    }
+
     function downloadLastReceiptImage() {
       if (!lastGeneratedReceiptDataUrl) return;
-      const a = document.createElement('a');
-      a.href = lastGeneratedReceiptDataUrl;
-      a.download = `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`;
-      a.click();
+      triggerImageDownload(lastGeneratedReceiptDataUrl, `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`);
     }
 
     async function shareLastReceiptImage(inv = null) {
-      if (!lastGeneratedReceiptBlob && inv) {
-        await renderInvoiceReceiptImage(inv);
+      let currentDataUrl = lastGeneratedReceiptDataUrl;
+      let currentBlob = lastGeneratedReceiptBlob;
+
+      if ((!currentBlob || !currentDataUrl) && inv) {
+        const res = await renderInvoiceReceiptImage(inv);
+        currentDataUrl = res.dataUrl;
+        currentBlob = res.blob;
       }
-      if (!lastGeneratedReceiptBlob) return;
+      if (!currentBlob && !currentDataUrl) return;
 
       const fileName = `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`;
-      const file = new File([lastGeneratedReceiptBlob], fileName, { type: 'image/png' });
 
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: `ريسيت فاتورة #${lastGeneratedReceiptCode || ''}`
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
+      // أولاً: نحمّل الصورة على الجهاز دايماً لضمان حفظها وعدم ضياعها
+      if (currentDataUrl) {
+        triggerImageDownload(currentDataUrl, fileName);
+      }
+
+      // ثانياً: نحاول مشاركة ملف الصورة مباشرة عبر قائمة المشاركة (لو المتصفح بيدعم مشاركة الملفات)
+      if (currentBlob && typeof File !== 'undefined' && navigator.share) {
+        const file = new File([currentBlob], fileName, { type: 'image/png' });
+        const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
+        if (canShareFile) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `ريسيت فاتورة #${lastGeneratedReceiptCode || ''}`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
         }
       }
 
-      // Fallback when browser does not support sharing image files directly: download PNG & open WhatsApp chat
-      downloadLastReceiptImage();
+      // ثالثاً: لو المتصفح على الكمبيوتر أو مش بيدعم مشاركة الملفات مباشرة، نفتح شات واتساب العميل فوراً بعد تحميل الصورة
       let phone = ((inv && inv.merchPhone) || '').replace(/\D/g, '');
       if (phone.startsWith('01') && phone.length === 11) phone = '2' + phone;
       const waUrl = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-      alert('تم تحميل صورة الريسيت (PNG)؛ افتح واتساب وأرفق الصورة من المعرض/التنزيلات.');
-      window.open(waUrl, '_blank', 'noopener');
+      setTimeout(() => {
+        window.open(waUrl, '_blank', 'noopener');
+      }, 350);
     }
 
     async function openReceiptImageModal(inv) {
@@ -3299,9 +3323,48 @@
       modal.classList.remove('flex');
     }
 
+    function normalizeWaPhone(rawPhone) {
+      let phone = String(rawPhone || '').replace(/\D/g, '');
+      if (!phone) return '';
+      if (phone.startsWith('00')) phone = phone.slice(2);
+      if (phone.startsWith('01') && phone.length === 11) phone = '2' + phone;
+      return phone;
+    }
+
     async function sendWhatsApp(inv) {
+      if (!inv) return;
+      const merch = state.merchants.find(m => String(m.id) === String(inv.merchId));
+      const phone = normalizeWaPhone(inv.merchPhone || (merch && merch.phone) || '');
+
+      // نولد صورة الريسيت PNG ونعرضها في نافذة المعاينة الجاهزة للمشاركة الفورية
       await openReceiptImageModal(inv);
-      await shareLastReceiptImage(inv);
+
+      const fileName = `receipt_${inv.code || 'invoice'}.png`;
+      if (lastGeneratedReceiptDataUrl) {
+        triggerImageDownload(lastGeneratedReceiptDataUrl, fileName);
+      }
+
+      // مشاركة ملف الصورة مباشرة بدون إرسال نص كتابي
+      if (lastGeneratedReceiptBlob && typeof File !== 'undefined' && navigator.share) {
+        const file = new File([lastGeneratedReceiptBlob], fileName, { type: 'image/png' });
+        const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
+        if (canShareFile) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+      }
+
+      // لو المتصفح على الكمبيوتر أو لا يدعم مشاركة الملفات مباشرة، نفتح شات واتساب العميل بدون أي نص كتابي
+      const hintEl = document.getElementById('receiptShareHint');
+      if (hintEl) {
+        hintEl.textContent = `تم حفظ ${fileName} — تم فتح شات واتساب العميل بدون نص، ارفق الصورة المحفوظة مباشرة.`;
+      }
+      const waUrl = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+      window.open(waUrl, '_blank', 'noopener');
     }
 
     // ================= FINANCE & DAILY SALES/PURCHASES/PROFIT =================
