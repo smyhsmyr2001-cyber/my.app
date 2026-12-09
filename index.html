@@ -1382,7 +1382,7 @@
       document.getElementById('merchNextVisitInput').value = plusDaysISO(todayISO(), 7);
       openPage('home');
       if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(() => pullCloudState(true), 8000);
+      syncTimer = setInterval(() => pullCloudState(true), 25000);
     }
 
     function logoutUser() {
@@ -2976,6 +2976,7 @@
       const m = document.getElementById('invModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      renderInvoiceReceiptImage(inv).catch(() => {});
     }
 
     function closeInvModal() {
@@ -3087,6 +3088,26 @@
     let lastGeneratedReceiptBlob = null;
     let lastGeneratedReceiptDataUrl = '';
     let lastGeneratedReceiptCode = '';
+    let receiptCache = new Map();
+    let receiptRenderPromise = null;
+
+    function getReceiptCacheKey(inv) {
+      if (!inv) return '';
+      return JSON.stringify({
+        id: inv.id,
+        code: inv.code,
+        merchName: inv.merchName,
+        merchArea: inv.merchArea,
+        dateStr: inv.dateStr || inv.iso,
+        nextVisit: inv.nextVisit,
+        subTotal: inv.subTotal,
+        discount: inv.discount,
+        grandTotal: inv.grandTotal,
+        paid: inv.paid,
+        remaining: inv.remaining,
+        items: inv.items
+      });
+    }
 
     function buildReceiptCardHTML(inv) {
       const discVal = Number(inv.discount || 0);
@@ -3181,68 +3202,116 @@
       `;
     }
 
-    async function renderInvoiceReceiptImage(inv) {
-      const host = document.getElementById('receiptRenderHost');
-      host.innerHTML = buildReceiptCardHTML(inv);
-      const cardEl = document.getElementById('receiptCardBox');
+    function canvasToPngFast(canvas) {
+      const dataUrl = canvas.toDataURL('image/png');
+      const byteString = atob(dataUrl.split(',')[1] || '');
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+      const blob = new Blob([ab], { type: 'image/png' });
+      return { dataUrl, blob };
+    }
 
-      if (typeof html2canvas === 'function' && cardEl) {
-        const canvas = await html2canvas(cardEl, {
-          scale: 2.5,
-          backgroundColor: '#ffffff',
-          useCORS: true
-        });
-        lastGeneratedReceiptDataUrl = canvas.toDataURL('image/png');
+    async function renderInvoiceReceiptImage(inv, force = false) {
+      const key = getReceiptCacheKey(inv);
+      if (!force && receiptCache.has(key)) {
+        const cached = receiptCache.get(key);
+        lastGeneratedReceiptDataUrl = cached.dataUrl;
+        lastGeneratedReceiptBlob = cached.blob;
         lastGeneratedReceiptCode = inv.code || 'invoice';
-        lastGeneratedReceiptBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        return { dataUrl: lastGeneratedReceiptDataUrl, blob: lastGeneratedReceiptBlob };
+        return cached;
       }
 
-      // Fallback SVG-to-Canvas if html2canvas is unavailable
-      const svgWidth = 380;
-      const itemLines = (inv.items || []).map(it => {
-        const line = Number(it.lineTotal || ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0))).toFixed(2);
-        return `${it.name} (${it.qty} ${it.unit === 'carton' ? 'ك' : 'ع'}) = ${line}`;
-      });
-      const svgHeight = 270 + (itemLines.length * 24);
-      const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const itemsSvg = itemLines.map((txt, idx) =>
-        `<text x="360" y="${155 + idx * 24}" text-anchor="end" font-size="12" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">${esc(txt)}</text>`
-      ).join('');
-      const totY = 175 + itemLines.length * 24;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}">
-        <rect width="100%" height="100%" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
-        <text x="190" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">البركة لتوزيع المواد الغذائية | 01094872736 - فاتورة #${esc(inv.code)}</text>
-        <text x="360" y="60" text-anchor="end" font-size="12" fill="#1e293b" font-family="Tahoma,Arial,sans-serif">التاجر: ${esc(inv.merchName)}</text>
-        <text x="360" y="80" text-anchor="end" font-size="12" fill="#475569" font-family="Tahoma,Arial,sans-serif">المنطقة: ${esc(inv.merchArea || '-')} | التاريخ: ${esc(inv.iso || '')}</text>
-        <line x1="20" y1="96" x2="360" y2="96" stroke="#cbd5e1" stroke-dasharray="4,4"/>
-        ${itemsSvg}
-        <line x1="20" y1="${totY - 12}" x2="360" y2="${totY - 12}" stroke="#0f172a"/>
-        <text x="360" y="${totY + 8}" text-anchor="end" font-size="13" font-weight="bold" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">الإجمالي: ${Number(inv.grandTotal || 0).toFixed(2)} ج.م</text>
-        <text x="360" y="${totY + 28}" text-anchor="end" font-size="12" font-weight="bold" fill="#15803d" font-family="Tahoma,Arial,sans-serif">المدفوع: ${Number(inv.paid || 0).toFixed(2)} ج.م</text>
-        <text x="360" y="${totY + 48}" text-anchor="end" font-size="12" font-weight="bold" fill="#b91c1c" font-family="Tahoma,Arial,sans-serif">الآجل: ${Number(inv.remaining || 0).toFixed(2)} ج.م</text>
-      </svg>`;
-      const canvas = document.createElement('canvas');
-      canvas.width = svgWidth * 2;
-      canvas.height = svgHeight * 2;
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-      await new Promise((resolve, reject) => {
-        img.onload = () => {
-          ctx.scale(2, 2);
-          ctx.drawImage(img, 0, 0);
-          URL.revokeObjectURL(url);
-          resolve();
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
-      lastGeneratedReceiptDataUrl = canvas.toDataURL('image/png');
-      lastGeneratedReceiptCode = inv.code || 'invoice';
-      lastGeneratedReceiptBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      return { dataUrl: lastGeneratedReceiptDataUrl, blob: lastGeneratedReceiptBlob };
+      if (receiptRenderPromise) {
+        try { await receiptRenderPromise; } catch (e) {}
+        if (!force && receiptCache.has(key)) {
+          const cached = receiptCache.get(key);
+          lastGeneratedReceiptDataUrl = cached.dataUrl;
+          lastGeneratedReceiptBlob = cached.blob;
+          lastGeneratedReceiptCode = inv.code || 'invoice';
+          return cached;
+        }
+      }
+
+      receiptRenderPromise = (async () => {
+        const host = document.getElementById('receiptRenderHost');
+        host.innerHTML = buildReceiptCardHTML(inv);
+        const cardEl = document.getElementById('receiptCardBox');
+
+        if (typeof html2canvas === 'function' && cardEl) {
+          // scale 1.5 يقلل زمن المعالجة وحجم الـ PNG لأكثر من النصف مع وضوح ممتاز للطباعة والمشاركة
+          const canvas = await html2canvas(cardEl, {
+            scale: 1.5,
+            backgroundColor: '#ffffff',
+            useCORS: false,
+            logging: false,
+            removeContainer: true
+          });
+          const { dataUrl, blob } = canvasToPngFast(canvas);
+          lastGeneratedReceiptDataUrl = dataUrl;
+          lastGeneratedReceiptCode = inv.code || 'invoice';
+          lastGeneratedReceiptBlob = blob;
+          receiptCache.set(key, { dataUrl, blob, code: lastGeneratedReceiptCode });
+          if (receiptCache.size > 25) {
+            const firstKey = receiptCache.keys().next().value;
+            receiptCache.delete(firstKey);
+          }
+          return { dataUrl, blob };
+        }
+
+        const svgWidth = 380;
+        const itemLines = (inv.items || []).map(it => {
+          const line = Number(it.lineTotal || ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0))).toFixed(2);
+          return `${it.name} (${it.qty} ${it.unit === 'carton' ? 'ك' : 'ع'}) = ${line}`;
+        });
+        const svgHeight = 270 + (itemLines.length * 24);
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const itemsSvg = itemLines.map((txt, idx) =>
+          `<text x="360" y="${155 + idx * 24}" text-anchor="end" font-size="12" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">${esc(txt)}</text>`
+        ).join('');
+        const totY = 175 + itemLines.length * 24;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}">
+          <rect width="100%" height="100%" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="190" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">البركة لتوزيع المواد الغذائية | 01094872736 - فاتورة #${esc(inv.code)}</text>
+          <text x="360" y="60" text-anchor="end" font-size="12" fill="#1e293b" font-family="Tahoma,Arial,sans-serif">التاجر: ${esc(inv.merchName)}</text>
+          <text x="360" y="80" text-anchor="end" font-size="12" fill="#475569" font-family="Tahoma,Arial,sans-serif">المنطقة: ${esc(inv.merchArea || '-')} | التاريخ: ${esc(inv.iso || '')}</text>
+          <line x1="20" y1="96" x2="360" y2="96" stroke="#cbd5e1" stroke-dasharray="4,4"/>
+          ${itemsSvg}
+          <line x1="20" y1="${totY - 12}" x2="360" y2="${totY - 12}" stroke="#0f172a"/>
+          <text x="360" y="${totY + 8}" text-anchor="end" font-size="13" font-weight="bold" fill="#0f172a" font-family="Tahoma,Arial,sans-serif">الإجمالي: ${Number(inv.grandTotal || 0).toFixed(2)} ج.م</text>
+          <text x="360" y="${totY + 28}" text-anchor="end" font-size="12" font-weight="bold" fill="#15803d" font-family="Tahoma,Arial,sans-serif">المدفوع: ${Number(inv.paid || 0).toFixed(2)} ج.م</text>
+          <text x="360" y="${totY + 48}" text-anchor="end" font-size="12" font-weight="bold" fill="#b91c1c" font-family="Tahoma,Arial,sans-serif">الآجل: ${Number(inv.remaining || 0).toFixed(2)} ج.م</text>
+        </svg>`;
+        const canvas = document.createElement('canvas');
+        canvas.width = svgWidth * 1.5;
+        canvas.height = svgHeight * 1.5;
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        await new Promise((resolve, reject) => {
+          img.onload = () => {
+            ctx.scale(1.5, 1.5);
+            ctx.drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.onerror = reject;
+          img.src = url;
+        });
+        const { dataUrl, blob } = canvasToPngFast(canvas);
+        lastGeneratedReceiptDataUrl = dataUrl;
+        lastGeneratedReceiptCode = inv.code || 'invoice';
+        lastGeneratedReceiptBlob = blob;
+        receiptCache.set(key, { dataUrl, blob, code: lastGeneratedReceiptCode });
+        return { dataUrl, blob };
+      })();
+
+      try {
+        return await receiptRenderPromise;
+      } finally {
+        receiptRenderPromise = null;
+      }
     }
 
     function triggerImageDownload(dataUrl, fileName) {
@@ -3308,13 +3377,34 @@
     }
 
     async function openReceiptImageModal(inv) {
-      const { dataUrl } = await renderInvoiceReceiptImage(inv);
-      document.getElementById('receiptPreviewImg').src = dataUrl;
+      const modal = document.getElementById('receiptImgModal');
+      const imgEl = document.getElementById('receiptPreviewImg');
+      const hintEl = document.getElementById('receiptShareHint');
       document.getElementById('downloadReceiptImgBtn').onclick = () => downloadLastReceiptImage();
       document.getElementById('shareReceiptImgBtn').onclick = () => shareLastReceiptImage(inv);
-      const modal = document.getElementById('receiptImgModal');
+
+      const key = getReceiptCacheKey(inv);
+      if (receiptCache.has(key)) {
+        const cached = receiptCache.get(key);
+        lastGeneratedReceiptDataUrl = cached.dataUrl;
+        lastGeneratedReceiptBlob = cached.blob;
+        lastGeneratedReceiptCode = cached.code || inv.code || 'invoice';
+        imgEl.src = cached.dataUrl;
+        if (hintEl) hintEl.textContent = 'الصورة جاهزة للمشاركة الفورية أو الحفظ.';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return cached;
+      }
+
+      imgEl.removeAttribute('src');
+      if (hintEl) hintEl.textContent = 'جاري تجهيز صورة الريسيت...';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      const res = await renderInvoiceReceiptImage(inv);
+      imgEl.src = res.dataUrl;
+      if (hintEl) hintEl.textContent = 'اضغط «مشاركة الصورة» لإرسالها مباشرة للواتساب أو احفظها كصورة.';
+      return res;
     }
 
     function closeReceiptImgModal() {
@@ -3331,22 +3421,26 @@
       return phone;
     }
 
+    function copyImageToClipboardIfSupported(blob) {
+      if (!blob || !navigator.clipboard || typeof ClipboardItem === 'undefined') return Promise.resolve(false);
+      return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+        .then(() => true)
+        .catch(() => false);
+    }
+
     async function sendWhatsApp(inv) {
       if (!inv) return;
       const merch = state.merchants.find(m => String(m.id) === String(inv.merchId));
       const phone = normalizeWaPhone(inv.merchPhone || (merch && merch.phone) || '');
-
-      // نولد صورة الريسيت PNG ونعرضها في نافذة المعاينة الجاهزة للمشاركة الفورية
-      await openReceiptImageModal(inv);
-
       const fileName = `receipt_${inv.code || 'invoice'}.png`;
-      if (lastGeneratedReceiptDataUrl) {
-        triggerImageDownload(lastGeneratedReceiptDataUrl, fileName);
-      }
 
-      // مشاركة ملف الصورة مباشرة بدون إرسال نص كتابي
-      if (lastGeneratedReceiptBlob && typeof File !== 'undefined' && navigator.share) {
-        const file = new File([lastGeneratedReceiptBlob], fileName, { type: 'image/png' });
+      const { dataUrl, blob } = await renderInvoiceReceiptImage(inv);
+      const imgEl = document.getElementById('receiptPreviewImg');
+      if (imgEl && dataUrl) imgEl.src = dataUrl;
+
+      // على الموبايل / المتصفحات الداعمة لمشاركة الملفات: نفتح المشاركة المباشرة لملف الصورة بدون نوافذ إضافية
+      if (blob && typeof File !== 'undefined' && navigator.share) {
+        const file = new File([blob], fileName, { type: 'image/png' });
         const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
         if (canShareFile) {
           try {
@@ -3358,13 +3452,29 @@
         }
       }
 
-      // لو المتصفح على الكمبيوتر أو لا يدعم مشاركة الملفات مباشرة، نفتح شات واتساب العميل بدون أي نص كتابي
-      const hintEl = document.getElementById('receiptShareHint');
-      if (hintEl) {
-        hintEl.textContent = `تم حفظ ${fileName} — تم فتح شات واتساب العميل بدون نص، ارفق الصورة المحفوظة مباشرة.`;
+      // على الكمبيوتر / المتصفحات التي لا تدعم مشاركة الملفات مباشرة:
+      // 1) ننسخ الصورة للحافظة (إن أمكن) ونحمّل ملف PNG سريعاً
+      const copied = await copyImageToClipboardIfSupported(blob);
+      if (dataUrl) {
+        triggerImageDownload(dataUrl, fileName);
       }
+
+      // 2) نفتح شات العميل مباشرة على واتساب بدون أي نص
       const waUrl = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
       window.open(waUrl, '_blank', 'noopener');
+
+      // 3) نعرض المعاينة بتوضيح سريع (لصق Ctrl+V أو إرفاق الصورة المحفوظة)
+      const modal = document.getElementById('receiptImgModal');
+      const hintEl = document.getElementById('receiptShareHint');
+      if (hintEl) {
+        hintEl.textContent = copied
+          ? `تم نسخ الصورة وتنزيلها (${fileName}) — اضغط لصق (Ctrl+V) داخل شات العميل أو ارفق الملف.`
+          : `تم تنزيل الصورة (${fileName}) — ارفقها داخل شات العميل المفتوح.`;
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
     // ================= FINANCE & DAILY SALES/PURCHASES/PROFIT =================
