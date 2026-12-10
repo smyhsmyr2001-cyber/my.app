@@ -579,6 +579,7 @@
       <p class="meta">يُفضل تنزيل نسخة احتياطية كل أسبوع لحفظ بيانات العملاء والمخزن والفواتير على جهازك.</p>
       <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
         <button type="button" id="btnExportBackup" class="btn-primary">⬇ تصدير نسخة احتياطية (JSON)</button>
+        <button type="button" id="btnDeepRecover" class="btn-warn">🔍 فحص واسترجاع أي بيانات قديمة في المتصفح</button>
         <label class="btn-info" style="padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600;">
           ⬆ استيراد نسخة احتياطية
           <input type="file" id="importBackupInput" accept=".json" style="display:none;" />
@@ -655,22 +656,69 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t)}`;
   }
 
-  // قراءة وترقية أي بيانات قديمة تلقائياً
-  function loadArrayWithFallback(primaryKey, fallbackKeys) {
-    for (const k of [primaryKey, ...fallbackKeys]) {
+  // قراءة وترقية أي بيانات قديمة تلقائياً (حتى لو v2 فاضية أو المفتاح القديم مختلف)
+  function extractArrayFromParsed(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && typeof parsed === "object") {
+      for (const val of Object.values(parsed)) {
+        if (Array.isArray(val) && val.length > 0) return val;
+      }
+    }
+    return null;
+  }
+
+  function smartScanStorage(type) {
+    const allKeys = Object.keys(localStorage);
+    const matches = {
+      customers: k => /cust|client|عملاء|عميل|route|خط/i.test(k) || k === "albaraka_customers",
+      products: k => /prod|inv|stock|item|مخزن|اصناف|أصناف|بضاع/i.test(k) && !/invoice|فاتور/i.test(k),
+      invoices: k => /invoice|sale|bill|receipt|فواتير|فاتور|مبيع/i.test(k),
+      expenses: k => /exp|cost|مصروف|مصاريف/i.test(k)
+    };
+
+    let bestArr = [];
+    let fromOld = false;
+
+    const candidateKeys = [...new Set([
+      KEYS[type],
+      `albaraka_${type}`,
+      type,
+      ...allKeys.filter(matches[type])
+    ])];
+
+    for (const k of candidateKeys) {
       const raw = localStorage.getItem(k);
-      if (raw) {
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw);
+        const arr = extractArrayFromParsed(parsed);
+        if (Array.isArray(arr) && arr.length > bestArr.length) {
+          bestArr = arr;
+          fromOld = (k !== KEYS[type]);
+        }
+      } catch (_) {}
+    }
+
+    if (bestArr.length === 0) {
+      for (const k of allKeys) {
         try {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return { data: parsed, fromOld: k !== primaryKey };
+          const parsed = JSON.parse(localStorage.getItem(k));
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            if (Array.isArray(parsed[type]) && parsed[type].length > 0) {
+              bestArr = parsed[type];
+              fromOld = true;
+              break;
+            }
+          }
         } catch (_) {}
       }
     }
-    return { data: [], fromOld: false };
+
+    return { data: bestArr, fromOld };
   }
 
   function initData() {
-    const custRes = loadArrayWithFallback(KEYS.customers, ["albaraka_customers", "customers", "clients", "baraka_clients"]);
+    const custRes = smartScanStorage("customers");
     let migrated = 0;
 
     const customers = custRes.data.map((c, idx) => {
@@ -705,16 +753,20 @@
       return item;
     });
 
-    const products = loadArrayWithFallback(KEYS.products, ["albaraka_products", "products", "inventory"]).data.map((p, idx) => ({
+    const prodRes = smartScanStorage("products");
+    const products = prodRes.data.map((p, idx) => ({
       id: p.id || `prod_${Date.now()}_${idx}`,
-      name: p.name || p.title || `صنف #${idx + 1}`,
-      buyPrice: Number(p.buyPrice ?? p.cost ?? 0),
+      name: p.name || p.productName || p.title || `صنف #${idx + 1}`,
+      buyPrice: Number(p.buyPrice ?? p.costPrice ?? p.cost ?? 0),
       sellPrice: Number(p.sellPrice ?? p.price ?? 0),
-      stock: Number(p.stock ?? p.qty ?? p.quantity ?? 0)
+      stock: Number(p.stock ?? p.qty ?? p.quantity ?? p.count ?? 0)
     }));
 
-    const invoices = loadArrayWithFallback(KEYS.invoices, ["albaraka_invoices", "invoices", "sales"]).data;
-    const expenses = loadArrayWithFallback(KEYS.expenses, ["albaraka_expenses", "expenses"]).data;
+    const invRes = smartScanStorage("invoices");
+    const invoices = invRes.data;
+
+    const expRes = smartScanStorage("expenses");
+    const expenses = expRes.data;
 
     localStorage.setItem(KEYS.customers, JSON.stringify(customers));
     localStorage.setItem(KEYS.products, JSON.stringify(products));
@@ -736,10 +788,18 @@
   let draftInvoiceItems = [];
 
   function saveState() {
-    localStorage.setItem(KEYS.customers, JSON.stringify(state.customers));
-    localStorage.setItem(KEYS.products, JSON.stringify(state.products));
-    localStorage.setItem(KEYS.invoices, JSON.stringify(state.invoices));
-    localStorage.setItem(KEYS.expenses, JSON.stringify(state.expenses));
+    if (state.customers.length > 0 || !localStorage.getItem(KEYS.customers)) {
+      localStorage.setItem(KEYS.customers, JSON.stringify(state.customers));
+    }
+    if (state.products.length > 0 || !localStorage.getItem(KEYS.products)) {
+      localStorage.setItem(KEYS.products, JSON.stringify(state.products));
+    }
+    if (state.invoices.length > 0 || !localStorage.getItem(KEYS.invoices)) {
+      localStorage.setItem(KEYS.invoices, JSON.stringify(state.invoices));
+    }
+    if (state.expenses.length > 0 || !localStorage.getItem(KEYS.expenses)) {
+      localStorage.setItem(KEYS.expenses, JSON.stringify(state.expenses));
+    }
   }
 
   // التنقل بين التبويبات
@@ -1284,6 +1344,26 @@
   }
 
   // ================= النسخ الاحتياطي =================
+  document.getElementById("btnDeepRecover").addEventListener("click", () => {
+    const keys = Object.keys(localStorage);
+    let report = [];
+    keys.forEach(k => {
+      try {
+        const val = JSON.parse(localStorage.getItem(k));
+        if (Array.isArray(val) && val.length > 0) {
+          report.push(`${k}: (${val.length} عنصر)`);
+        } else if (val && typeof val === "object") {
+          report.push(`${k}: (كائن بيانات)`);
+        }
+      } catch (_) {}
+    });
+    state = initData();
+    renderEverything();
+    alert(report.length
+      ? "تم الفحص وإعادة التحميل! المفاتيح الموجودة حالياً في المتصفح:\n" + report.join("\n")
+      : "لم يتم العثور على بيانات مخزنة في هذا المسار. افتح الملف من نفس المجلد القديم أو استورد ملف JSON.");
+  });
+
   document.getElementById("btnExportBackup").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
