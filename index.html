@@ -357,7 +357,7 @@
     <button class="tab-btn" data-tab="invoicesTab">الفواتير والبيع</button>
     <button class="tab-btn" data-tab="inventoryTab">المخزن والأصناف</button>
     <button class="tab-btn" data-tab="expensesTab">المصاريف والأرباح</button>
-    <button class="tab-btn" data-tab="backupTab">النسخ الاحتياطي</button>
+    <button class="tab-btn" data-tab="backupTab">النسخ الاحتياطي واسترجاع البيانات</button>
   </nav>
 </header>
 
@@ -580,18 +580,43 @@
   <section id="backupTab" class="tab-section">
     <div class="panel">
       <div class="panel-header">
-        <h2>حفظ واسترجاع نسخة احتياطية من البيانات</h2>
+        <h2>حفظ واسترجاع نسخة احتياطية من البيانات (JSON)</h2>
       </div>
-      <p class="meta">يُفضل تنزيل نسخة احتياطية كل أسبوع لحفظ بيانات العملاء والمخزن والفواتير على جهازك. كما يحتفظ النظام بنسخة أمان داخل المتصفح قبل أي عملية حذف أو استيراد.</p>
+      <p class="meta">من هنا تقدر تصدّر نسخة احتياطية على جهازك أو تسترجع ملف JSON من النسخة القديمة.</p>
       <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
         <button type="button" id="btnExportBackup" class="btn-primary">⬇ تصدير نسخة احتياطية (JSON)</button>
         <label class="btn-info" style="padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600;">
-          ⬆ استيراد نسخة احتياطية
+          ⬆ استيراد نسخة احتياطية (JSON)
           <input type="file" id="importBackupInput" accept=".json" style="display:none;" />
         </label>
         <button type="button" id="btnRestoreGuard" class="btn-warn">↩ استرجاع آخر لقطة أمان تلقائية</button>
       </div>
       <p id="guardStatusText" class="meta" style="margin-top:10px;"></p>
+    </div>
+
+    <!-- كاشف التخزين المحلي داخل المتصفح -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>فاحص التخزين المحلي في المتصفح (اختيار بياناتك يدوياً)</h2>
+        <button type="button" id="btnRefreshStorageScan" class="btn-info">🔄 تحديث الفحص</button>
+      </div>
+      <p class="meta">
+        يعرض هذا الجدول <strong>جميع المفاتيح المحفوظة حالياً في المتصفح</strong> بدون لمسها أو سحبها تلقائياً.
+        اختر فقط المفتاح الذي يحتوي على بياناتك الحقيقية وحدد نوعه (عملاء / أصناف / فواتير / مصاريف) لسحبه، أو احذف المفاتيح القديمة غير المرغوبة.
+      </p>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم المفتاح (Key)</th>
+              <th>عدد السجلات / المحتوى</th>
+              <th>سحب كـ...</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="storageInspectorBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 </div>
@@ -602,12 +627,13 @@
 <script>
   const WEEK_DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
 
+  // مفاتيح معزولة تماماً عن أي بيانات قديمة عشان لا يسحب حاجة قديمة بالخطأ
   const KEYS = {
-    customers: "albaraka_customers_v2",
-    products: "albaraka_products_v2",
-    invoices: "albaraka_invoices_v2",
-    expenses: "albaraka_expenses_v2",
-    guard: "albaraka_auto_guard_v1"
+    customers: "albaraka_clean_customers_v3",
+    products: "albaraka_clean_products_v3",
+    invoices: "albaraka_clean_invoices_v3",
+    expenses: "albaraka_clean_expenses_v3",
+    guard: "albaraka_clean_guard_v3"
   };
 
   const memoryFallback = {};
@@ -703,139 +729,65 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t)}`;
   }
 
-  function extractArrayFromParsed(parsed) {
-    if (Array.isArray(parsed)) return parsed;
-    if (parsed && typeof parsed === "object") {
-      if (Array.isArray(parsed.data)) return parsed.data;
-      if (Array.isArray(parsed.items)) return parsed.items;
-    }
-    return null;
-  }
-
-  // قراءة آمنة للمصفوفات بدون مسح البيانات عند وجود خلل
-  function loadArrayWithFallback(primaryKey, fallbackKeys) {
-    let hadCorruptPrimary = false;
-    const primaryRaw = safeGet(primaryKey);
-
-    if (primaryRaw !== null && String(primaryRaw).trim() !== "") {
-      try {
-        const parsed = JSON.parse(primaryRaw);
-        const arr = extractArrayFromParsed(parsed);
-        if (Array.isArray(arr)) {
-          if (arr.length > 0) {
-            return { data: arr, fromOld: false, corrupt: false, sourceKey: primaryKey };
-          }
-        } else {
-          hadCorruptPrimary = true;
-        }
-      } catch (_) {
-        hadCorruptPrimary = true;
-      }
-    }
-
-    for (const k of fallbackKeys) {
-      const raw = safeGet(k);
-      if (raw !== null && String(raw).trim() !== "") {
-        try {
-          const parsed = JSON.parse(raw);
-          const arr = extractArrayFromParsed(parsed);
-          if (Array.isArray(arr) && arr.length > 0) {
-            return { data: arr, fromOld: true, corrupt: hadCorruptPrimary, sourceKey: k };
-          }
-        } catch (_) {}
-      }
-    }
-
-    // لو المفتاح الأساسي موجود وفارغ، نرجعه كـ [] بدون فشل
-    if (primaryRaw !== null) {
-      try {
-        const parsed = JSON.parse(primaryRaw);
-        const arr = extractArrayFromParsed(parsed);
-        if (Array.isArray(arr)) {
-          return { data: arr, fromOld: false, corrupt: false, sourceKey: primaryKey };
-        }
-      } catch (_) {}
-    }
-
-    return { data: [], fromOld: false, corrupt: hadCorruptPrimary, sourceKey: null };
-  }
-
-  function initData() {
-    const custRes = loadArrayWithFallback(KEYS.customers, ["albaraka_customers", "customers", "clients", "baraka_clients"]);
-    const prodRes = loadArrayWithFallback(KEYS.products, ["albaraka_products", "products", "inventory"]);
-    const invRes  = loadArrayWithFallback(KEYS.invoices, ["albaraka_invoices", "invoices", "sales"]);
-    const expRes  = loadArrayWithFallback(KEYS.expenses, ["albaraka_expenses", "expenses"]);
-
-    let migrated = 0;
-    let shouldPersist = false;
-
-    const customers = custRes.data.map((c, idx) => {
+  function normalizeCustomers(arr) {
+    return (Array.isArray(arr) ? arr : []).map((c, idx) => {
       const item = (c && typeof c === "object") ? { ...c } : {};
-      let changed = false;
-
-      if (!item.id) { item.id = `cust_${Date.now()}_${idx}`; changed = true; }
+      const id = item.id || `cust_${Date.now()}_${idx}`;
       const name = item.name || item.customerName || item.shopName || item.title || `عميل #${idx + 1}`;
-      if (item.name !== name) { item.name = name; changed = true; }
-
       const zone = String(item.zone || item.area || item.region || item.district || item.route || "منطقة غير محددة").trim() || "منطقة غير محددة";
-      if (item.zone !== zone) { item.zone = zone; changed = true; }
-
       const mapLink = String(item.mapLink || item.location || item.gps || item.map || "").trim();
-      if (item.mapLink !== mapLink) { item.mapLink = mapLink; changed = true; }
-
       const phone = String(item.phone || item.mobile || item.tel || "").trim();
-      if (item.phone !== phone) { item.phone = phone; changed = true; }
-
       let visitDay = item.visitDay || item.day;
       if (!WEEK_DAYS.includes(visitDay)) {
         visitDay = item.nextVisitDate ? getDayNameFromISO(item.nextVisitDate) : getTodayWorkDay();
-        changed = true;
       }
-      item.visitDay = visitDay;
-
-      if (!item.nextVisitDate) {
-        item.nextVisitDate = getNextDateForDayName(visitDay);
-        changed = true;
-      }
-
-      if (changed || custRes.fromOld) migrated++;
-      if (changed) shouldPersist = true;
-      return item;
+      const nextVisitDate = item.nextVisitDate || getNextDateForDayName(visitDay);
+      return { ...item, id, name, zone, mapLink, phone, visitDay, nextVisitDate };
     });
+  }
 
-    const products = prodRes.data.map((p, idx) => {
+  function normalizeProducts(arr) {
+    return (Array.isArray(arr) ? arr : []).map((p, idx) => {
       const item = (p && typeof p === "object") ? { ...p } : {};
-      let changed = false;
-      if (!item.id) { item.id = `prod_${Date.now()}_${idx}`; changed = true; }
+      const id = item.id || `prod_${Date.now()}_${idx}`;
       const name = item.name || item.title || `صنف #${idx + 1}`;
-      if (item.name !== name) { item.name = name; changed = true; }
       const buyPrice = Number(item.buyPrice ?? item.cost ?? 0);
       const sellPrice = Number(item.sellPrice ?? item.price ?? 0);
       const stock = Number(item.stock ?? item.qty ?? item.quantity ?? 0);
-      if (item.buyPrice !== buyPrice || item.sellPrice !== sellPrice || item.stock !== stock) changed = true;
-      if (changed) shouldPersist = true;
-      return { ...item, id: item.id, name, buyPrice, sellPrice, stock };
+      return { ...item, id, name, buyPrice, sellPrice, stock };
     });
+  }
 
-    const invoices = invRes.data.filter(x => x && typeof x === "object");
-    const expenses = expRes.data.filter(x => x && typeof x === "object");
-
-    // لا نكتب فوق مفتاح تالف إلا بعد حفظ نسخة أمان منه
-    if (custRes.corrupt && safeGet(KEYS.customers)) {
-      safeSet(KEYS.customers + "_corrupt_bak", safeGet(KEYS.customers));
+  // قراءة المفتاح الخاص بالنظام فقط — بدون أي سحب تلقائي من مفاتيح قديمة!
+  function loadStrictArray(key) {
+    const raw = safeGet(key);
+    if (!raw || String(raw).trim() === "") return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
     }
+  }
 
-    if (shouldPersist || custRes.fromOld || prodRes.fromOld || invRes.fromOld || expRes.fromOld) {
-      safeSet(KEYS.customers, JSON.stringify(customers));
-      safeSet(KEYS.products, JSON.stringify(products));
-      safeSet(KEYS.invoices, JSON.stringify(invoices));
-      safeSet(KEYS.expenses, JSON.stringify(expenses));
-    }
+  function initData() {
+    const customers = normalizeCustomers(loadStrictArray(KEYS.customers));
+    const products  = normalizeProducts(loadStrictArray(KEYS.products));
+    const invoices  = loadStrictArray(KEYS.invoices).filter(x => x && typeof x === "object");
+    const expenses  = loadStrictArray(KEYS.expenses).filter(x => x && typeof x === "object");
 
-    if (custRes.corrupt) {
-      showBanner("تنبيه: وُجدت بيانات سابقة تالفة وتم حفظ نسخة منها باسم _corrupt_bak لحمايتها وعدم فقدانها.", true);
-    } else if (migrated > 0) {
-      showBanner(`تم تحديث وضبط بيانات ${migrated} عميل من الإصدار السابق تلقائياً (المناطق + أيام الأسبوع + الترحيل).`, false);
+    // تنبيه ذكي لو مفيش بيانات هنا بس فيه مفاتيح تانية في المتصفح
+    if (customers.length === 0 && products.length === 0 && invoices.length === 0) {
+      let otherKeysCount = 0;
+      try {
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const k = window.localStorage.key(i);
+          if (k && !Object.values(KEYS).includes(k)) otherKeysCount++;
+        }
+      } catch (_) {}
+      if (otherKeysCount > 0) {
+        showBanner(`تم بدء قاعدة بيانات نظيفة بدون سحب أي تخزين قديم تلقائياً. يوجد (${otherKeysCount}) مفتاح محفوظ في المتصفح — يمكنك فحصها واختيار بياناتك يدوياً من تبويب "النسخ الاحتياطي واسترجاع البيانات".`, true);
+      }
     }
 
     return { customers, products, invoices, expenses };
@@ -891,7 +843,6 @@
     safeSet(KEYS.expenses, JSON.stringify(state.expenses));
   }
 
-  // حفظ لقطة أمان أولية لو فيه بيانات حالية
   saveGuardSnapshot("init");
 
   // التنقل بين التبويبات
@@ -907,7 +858,7 @@
 
   // ================= منطق العملاء وخط السير =================
   function rescheduleCustomerNextWeek(custId) {
-    const idx = state.customers.findIndex(c => c.id === custId);
+    const idx = state.customers.findIndex(c => String(c.id) === String(custId));
     if (idx === -1) return;
     const c = state.customers[idx];
     const base = c.nextVisitDate || toISODate();
@@ -927,7 +878,7 @@
   };
 
   window.postponeOneDay = function(id) {
-    const idx = state.customers.findIndex(c => c.id === id);
+    const idx = state.customers.findIndex(c => String(c.id) === String(id));
     if (idx === -1) return;
     const c = state.customers[idx];
     const nextDate = addDaysToISO(c.nextVisitDate || toISODate(), 1);
@@ -941,7 +892,7 @@
   };
 
   window.changeCustDay = function(id, newDay) {
-    const idx = state.customers.findIndex(c => c.id === id);
+    const idx = state.customers.findIndex(c => String(c.id) === String(id));
     if (idx === -1 || !WEEK_DAYS.includes(newDay)) return;
     state.customers[idx] = {
       ...state.customers[idx],
@@ -955,7 +906,7 @@
   window.deleteCustomer = function(id) {
     if (!confirm("حذف هذا العميل نهائياً؟ (سيتم حفظ لقطة أمان تلقائياً قبل الحذف)")) return;
     saveGuardSnapshot("before_delete_customer");
-    state.customers = state.customers.filter(c => c.id !== id);
+    state.customers = state.customers.filter(c => String(c.id) !== String(id));
     saveState("delete_customer");
     renderEverything();
   };
@@ -1148,7 +1099,7 @@
   });
 
   window.adjustStock = function(id, delta) {
-    const p = state.products.find(x => x.id === id);
+    const p = state.products.find(x => String(x.id) === String(id));
     if (!p) return;
     p.stock = Math.max(0, Number(p.stock) + delta);
     saveState("adjust_stock");
@@ -1158,7 +1109,7 @@
   window.deleteProduct = function(id) {
     if (!confirm("حذف هذا الصنف من المخزن؟ (سيتم حفظ لقطة أمان تلقائياً قبل الحذف)")) return;
     saveGuardSnapshot("before_delete_product");
-    state.products = state.products.filter(x => x.id !== id);
+    state.products = state.products.filter(x => String(x.id) !== String(id));
     saveState("delete_product");
     renderEverything();
   };
@@ -1459,7 +1410,7 @@
     }
   }
 
-  // ================= النسخ الاحتياطي ولقطة الأمان =================
+  // ================= النسخ الاحتياطي وفاحص المتصفح =================
   document.getElementById("btnExportBackup").addEventListener("click", () => {
     const exportPayload = {
       exportedAt: new Date().toISOString(),
@@ -1494,11 +1445,10 @@
           return;
         }
 
-        // حفظ لقطة أمان من البيانات الحالية قبل الاستيراد
         saveGuardSnapshot("before_import");
 
-        if (Array.isArray(parsed.customers)) safeSet(KEYS.customers, JSON.stringify(parsed.customers));
-        if (Array.isArray(parsed.products))  safeSet(KEYS.products, JSON.stringify(parsed.products));
+        if (Array.isArray(parsed.customers)) safeSet(KEYS.customers, JSON.stringify(normalizeCustomers(parsed.customers)));
+        if (Array.isArray(parsed.products))  safeSet(KEYS.products, JSON.stringify(normalizeProducts(parsed.products)));
         if (Array.isArray(parsed.invoices))  safeSet(KEYS.invoices, JSON.stringify(parsed.invoices));
         if (Array.isArray(parsed.expenses))  safeSet(KEYS.expenses, JSON.stringify(parsed.expenses));
 
@@ -1535,6 +1485,105 @@
     }
   });
 
+  function renderStorageInspector() {
+    const tbody = document.getElementById("storageInspectorBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    let keys = [];
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k) keys.push(k);
+      }
+    } catch (_) {}
+
+    if (keys.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">لا توجد أي مفاتيح في localStorage لهذا المسار.</td></tr>`;
+      return;
+    }
+
+    keys.sort().forEach(k => {
+      const raw = safeGet(k) || "";
+      let summary = `نص (${raw.length} حرف)`;
+      let parsedVal = null;
+      try {
+        parsedVal = JSON.parse(raw);
+        if (Array.isArray(parsedVal)) {
+          const sample = parsedVal[0] ? (parsedVal[0].name || parsedVal[0].customerName || parsedVal[0].title || parsedVal[0].id || "") : "";
+          summary = `مصفوفة: ${parsedVal.length} عنصر ${sample ? `(مثال: ${escapeHtml(String(sample).slice(0, 30))})` : ""}`;
+        } else if (parsedVal && typeof parsedVal === "object") {
+          const subKeys = Object.keys(parsedVal).join(", ");
+          summary = `كائن يحتوي على: ${escapeHtml(subKeys.slice(0, 60))}`;
+        }
+      } catch (_) {}
+
+      const isCurrentSystem = Object.values(KEYS).includes(k);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <strong>${escapeHtml(k)}</strong>
+          ${isCurrentSystem ? `<span class="badge" style="color:var(--primary); margin-right:6px;">الحالي</span>` : ""}
+        </td>
+        <td>${summary}</td>
+        <td>
+          <select class="import-target-sel" style="width:auto; padding:5px 8px;">
+            <option value="auto">تلقائي (ملف شامل)</option>
+            <option value="customers">العملاء</option>
+            <option value="products">المخزن والأصناف</option>
+            <option value="invoices">الفواتير</option>
+            <option value="expenses">المصاريف</option>
+          </select>
+        </td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary btn-pull-key" style="padding:4px 9px;">سحب البيانات</button>
+          ${!isCurrentSystem ? `<button type="button" class="btn-danger btn-del-key" style="padding:4px 9px;">حذف المفتاح القديم</button>` : ""}
+        </td>
+      `;
+
+      tr.querySelector(".btn-pull-key").addEventListener("click", () => {
+        const target = tr.querySelector(".import-target-sel").value;
+        if (!parsedVal || typeof parsedVal !== "object") {
+          alert("هذا المفتاح لا يحتوي على بيانات JSON قابلة للسحب.");
+          return;
+        }
+        saveGuardSnapshot("before_manual_pull");
+        if (target === "auto" && !Array.isArray(parsedVal)) {
+          if (Array.isArray(parsedVal.customers)) state.customers = normalizeCustomers(parsedVal.customers);
+          if (Array.isArray(parsedVal.products))  state.products  = normalizeProducts(parsedVal.products);
+          if (Array.isArray(parsedVal.invoices))  state.invoices  = parsedVal.invoices;
+          if (Array.isArray(parsedVal.expenses))  state.expenses  = parsedVal.expenses;
+        } else {
+          const arr = Array.isArray(parsedVal) ? parsedVal : [];
+          if (arr.length === 0) {
+            alert("المصفوفة فارغة.");
+            return;
+          }
+          if (target === "customers" || target === "auto") state.customers = normalizeCustomers(arr);
+          else if (target === "products") state.products = normalizeProducts(arr);
+          else if (target === "invoices") state.invoices = arr;
+          else if (target === "expenses") state.expenses = arr;
+        }
+        saveState("manual_pull");
+        renderEverything();
+        alert(`تم سحب البيانات من (${k}) بنجاح!`);
+      });
+
+      const delBtn = tr.querySelector(".btn-del-key");
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          if (!confirm(`حذف المفتاح القديم (${k}) نهائياً من المتصفح؟`)) return;
+          try { window.localStorage.removeItem(k); } catch (_) {}
+          renderStorageInspector();
+        });
+      }
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById("btnRefreshStorageScan").addEventListener("click", renderStorageInspector);
+
   function renderEverything() {
     renderRoutesAndCustomers();
     renderInventory();
@@ -1543,6 +1592,7 @@
     renderInvoicesHistory();
     renderExpensesAndFinance();
     updateGuardStatusText();
+    renderStorageInspector();
   }
 
   document.getElementById("custDay").value = getTodayWorkDay();
