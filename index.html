@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>البركة لتوزيع المواد الغذائية — نظام الإدارة المتكامل</title>
+  <title>البركة لتوزيع المواد الغذائية — إدارة العملاء وخط السير</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1c2842;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #22c55e;
-      --primary-hover: #16a34a;
-      --info: #38bdf8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
       --warn: #f59e0b;
+      --info: #38bdf8;
       --danger: #ef4444;
-      --border: #2a3958;
-      --radius: 12px;
+      --border: #334155;
     }
 
     * { box-sizing: border-box; }
@@ -30,134 +29,67 @@
       line-height: 1.5;
     }
 
-    /* Header & Nav */
     header {
-      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      background: linear-gradient(135deg, #14532d, #0f172a);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
+      gap: 12px;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
     }
 
-    .brand h1 {
+    header h1 {
       margin: 0;
-      font-size: 1.2rem;
-      color: #fff;
+      font-size: 1.25rem;
     }
 
-    .brand small {
-      color: #a7f3d0;
-      font-size: 0.8rem;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tab-btn {
-      background: rgba(15, 23, 42, 0.7);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: 0.15s;
-    }
-
-    .tab-btn:hover { border-color: var(--primary); }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #052e16;
-      border-color: var(--primary);
+    header .sub {
+      color: #cbd5e1;
+      font-size: 0.85rem;
     }
 
     .container {
-      max-width: 1260px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 18px;
     }
 
-    .tab-section { display: none; }
-    .tab-section.active { display: block; }
-
-    /* Cards & Panels */
     .panel {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 12px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
-    .panel-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-header h2 {
-      margin: 0;
-      font-size: 1.05rem;
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
       color: var(--info);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .stat-card .label {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .stat-card .value {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
     }
 
-    input, select, textarea, button {
+    input, select, button {
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       padding: 9px 11px;
     }
 
-    input, select, textarea {
-      background: #080d1a;
+    input, select {
+      background: #0b1220;
       color: var(--text);
       width: 100%;
     }
@@ -167,50 +99,78 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      background: var(--surface-2);
+      transition: 0.15s ease;
+      background: var(--card-2);
       color: var(--text);
-      transition: 0.15s;
     }
 
-    button:hover { filter: brightness(1.12); }
+    button:hover { filter: brightness(1.1); }
 
-    .btn-primary { background: var(--primary); color: #052e16; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
-    .btn-info { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
-    .btn-warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
 
-    /* Days Bar & Zones */
+    .btn-primary:hover { background: var(--accent-dark); color: #fff; }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-info {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
     .days-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
 
     .day-btn {
-      background: #080d1a;
-      border: 1px solid var(--border);
+      text-align: center;
       padding: 10px;
       border-radius: 10px;
-      text-align: center;
+      background: #0b1220;
+      border: 1px solid var(--border);
     }
 
     .day-btn.active {
-      background: var(--primary);
+      background: var(--accent);
       color: #052e16;
-      border-color: var(--primary);
+      border-color: var(--accent);
     }
 
     .day-btn small {
       display: block;
-      font-size: 0.76rem;
-      opacity: 0.88;
+      opacity: 0.85;
+      font-size: 0.78rem;
       margin-top: 2px;
     }
 
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
     .zone-block {
-      background: #080d1a;
+      background: #0b1220;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -226,28 +186,29 @@
       border-bottom: 1px dashed var(--border);
     }
 
-    .zone-title {
+    .zone-name {
       font-weight: 700;
       color: var(--warn);
       font-size: 1rem;
     }
 
     .badge {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
       padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.78rem;
+      border: 1px solid var(--border);
     }
 
     .customers-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 10px;
     }
 
     .customer-card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -257,24 +218,25 @@
       gap: 10px;
     }
 
-    .customer-card h3 {
-      margin: 0 0 4px;
+    .customer-name {
       font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 4px;
     }
 
-    .meta {
-      font-size: 0.83rem;
+    .customer-meta {
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
-    .actions-row {
+    .card-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .actions-row button, .actions-row a {
-      font-size: 0.78rem;
+    .card-actions button, .card-actions a {
+      font-size: 0.8rem;
       padding: 6px 9px;
       border-radius: 7px;
       text-decoration: none;
@@ -283,32 +245,17 @@
       gap: 4px;
     }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
     }
 
-    th, td {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    th {
-      background: #080d1a;
-      color: var(--info);
-      font-weight: 600;
-    }
-
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
-
-    .banner {
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.45);
+    .migration-banner {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
       color: #bbf7d0;
       padding: 10px 14px;
       border-radius: 10px;
@@ -316,58 +263,27 @@
       font-size: 0.88rem;
       display: none;
     }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 22px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-    }
-
-    /* Print Receipt */
-    @media print {
-      body * { visibility: hidden; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea {
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        color: #000;
-        padding: 20px;
-      }
-    }
   </style>
 </head>
 <body>
+  <header>
+    <div>
+      <h1>البركة لتوزيع المواد الغذائية — خط السير والعملاء</h1>
+      <div class="sub">تقسيم أسبوعي حسب المناطق مع ترحيل تلقائي (+7 أيام) بعد إتمام الزيارة</div>
+    </div>
+    <div id="todayLabel" class="badge"></div>
+  </header>
 
-<header>
-  <div class="brand">
-    <h1>البركة لتوزيع المواد الغذائية</h1>
-    <small id="headerTodayInfo">نظام إدارة العملاء وخط السير والمخزن والفواتير</small>
-  </div>
-  <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="routesTab">خط السير والعملاء</button>
-    <button class="tab-btn" data-tab="invoicesTab">الفواتير والبيع</button>
-    <button class="tab-btn" data-tab="inventoryTab">المخزن والأصناف</button>
-    <button class="tab-btn" data-tab="expensesTab">المصاريف والأرباح</button>
-    <button class="tab-btn" data-tab="backupTab">النسخ الاحتياطي</button>
-  </nav>
-</header>
+  <div class="container">
+    <div id="migrationBanner" class="migration-banner"></div>
 
-<div class="container">
-  <div id="migrationBanner" class="banner"></div>
-
-  <!-- ================= 1. العملاء وخط السير ================= -->
-  <section id="routesTab" class="tab-section active">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>إضافة عميل / محل جديد</h2>
-      </div>
+    <!-- إضافة عميل جديد -->
+    <section class="panel">
+      <h2 class="panel-title">إضافة عميل جديد</h2>
       <form id="addCustomerForm" class="form-grid">
         <input type="text" id="custName" placeholder="اسم العميل / المحل *" required />
         <input type="text" id="custZone" placeholder="المنطقة / خط السير (مثال: المجاورة 15) *" required />
-        <input type="text" id="custMap" placeholder="رابط الخريطة أو إحداثيات GPS" />
+        <input type="text" id="custMap" placeholder="رابط الخريطة أو إحداثيات الموقع (اختياري)" />
         <input type="text" id="custPhone" placeholder="رقم الهاتف (اختياري)" />
         <select id="custDay">
           <option value="السبت">السبت</option>
@@ -379,1031 +295,472 @@
         </select>
         <button type="submit" class="btn-primary">+ حفظ العميل</button>
       </form>
-    </div>
+    </section>
 
-    <div class="panel">
-      <div class="panel-header">
-        <h2>جدول الأسبوع والمناطق</h2>
-        <span id="customersTotalBadge" class="badge"></span>
+    <!-- تقسيم الأسبوع والمناطق -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>جدول الأسبوع والمناطق</span>
+        <span id="totalStats" class="badge"></span>
       </div>
 
       <div id="daysBar" class="days-bar"></div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; margin-bottom:14px;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1; max-width:540px;">
-          <input type="text" id="custSearch" placeholder="بحث باسم العميل أو المنطقة..." />
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; max-width:520px;">
+          <input type="text" id="searchInput" placeholder="ابحث باسم العميل أو المنطقة..." />
           <select id="zoneFilter" style="max-width:210px;">
             <option value="ALL">كل مناطق اليوم</option>
           </select>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="btnShowAllCustomers" class="btn-info">عرض كل العملاء</button>
-          <button type="button" id="btnResetToday">العودة لليوم الحالي</button>
+          <button type="button" id="showAllCustomersBtn" class="btn-info">عرض كل العملاء</button>
+          <button type="button" id="resetFiltersBtn">العودة لليوم الحالي</button>
         </div>
       </div>
 
       <div id="scheduleContainer"></div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- ================= 2. الفواتير والبيع ================= -->
-  <section id="invoicesTab" class="tab-section">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>إنشاء فاتورة بيع جديدة (يرحّل العميل للأسبوع الجاي تلقائياً)</h2>
-      </div>
+  <script>
+    // مفاتيح التخزين المحتملة لتوافق البيانات القديمة تلقائياً
+    const STORAGE_KEYS = [
+      "albaraka_customers_v2",
+      "albaraka_customers",
+      "customers",
+      "clients",
+      "baraka_clients"
+    ];
+    const ACTIVE_KEY = "albaraka_customers_v2";
 
-      <div class="form-grid" style="margin-bottom:12px;">
-        <div>
-          <label class="meta">اختر العميل *</label>
-          <select id="invCustomerSelect"></select>
-        </div>
-        <div>
-          <label class="meta">نوع الدفع</label>
-          <select id="invPaymentType">
-            <option value="نقدي">نقدي (كاش)</option>
-            <option value="آجل">آجل</option>
-          </select>
-        </div>
-        <div>
-          <label class="meta">ملاحظات الفاتورة</label>
-          <input type="text" id="invNotes" placeholder="ملاحظة اختيارية..." />
-        </div>
-      </div>
+    const WEEK_DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
 
-      <div class="form-grid" style="background:#080d1a; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
-        <div>
-          <label class="meta">الصنف من المخزن</label>
-          <select id="invProductSelect"></select>
-        </div>
-        <div>
-          <label class="meta">الكمية (كرتونة / علبة)</label>
-          <input type="number" id="invQty" min="1" value="1" />
-        </div>
-        <div>
-          <label class="meta">سعر البيع للوحدة</label>
-          <input type="number" id="invUnitPrice" step="0.01" min="0" />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button type="button" id="btnAddInvoiceItem" class="btn-info" style="width:100%;">+ إضافة للفاتورة</button>
-        </div>
-      </div>
-
-      <div class="table-wrap" style="margin-bottom:12px;">
-        <table>
-          <thead>
-            <tr>
-              <th>الصنف</th>
-              <th>الكمية</th>
-              <th>سعر الوحدة</th>
-              <th>الإجمالي</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody id="currentInvoiceItemsBody"></tbody>
-        </table>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <div style="font-size:1.1rem; font-weight:700;">
-          إجمالي الفاتورة: <span id="currentInvoiceTotal" style="color:var(--primary);">0.00</span> ج.م
-        </div>
-        <button type="button" id="btnSaveInvoice" class="btn-primary">✔ حفظ الفاتورة وترحيل العميل (+7 أيام)</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <h2>سجل الفواتير السابقة</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>رقم الفاتورة</th>
-              <th>التاريخ</th>
-              <th>العميل</th>
-              <th>المنطقة</th>
-              <th>الدفع</th>
-              <th>الإجمالي</th>
-              <th>طباعة</th>
-            </tr>
-          </thead>
-          <tbody id="invoicesHistoryBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 3. المخزن والأصناف ================= -->
-  <section id="inventoryTab" class="tab-section">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>إضافة / تحديث صنف في المخزن</h2>
-      </div>
-      <form id="addProductForm" class="form-grid">
-        <input type="text" id="prodName" placeholder="اسم الصنف (مثال: بسكويت فيفا) *" required />
-        <input type="number" id="prodBuyPrice" step="0.01" min="0" placeholder="سعر الشراء / التكلفة *" required />
-        <input type="number" id="prodSellPrice" step="0.01" min="0" placeholder="سعر البيع *" required />
-        <input type="number" id="prodStock" min="0" placeholder="الكمية المتاحة بالمخزن *" required />
-        <button type="submit" class="btn-primary">+ حفظ الصنف</button>
-      </form>
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <h2>جرد المخزن الحالي</h2>
-        <span id="inventoryValueBadge" class="badge"></span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الصنف</th>
-              <th>سعر الشراء</th>
-              <th>سعر البيع</th>
-              <th>الربح/وحدة</th>
-              <th>الرصيد المتاح</th>
-              <th>تعديل الرصيد</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody id="inventoryTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 4. المصاريف والأرباح ================= -->
-  <section id="expensesTab" class="tab-section">
-    <div class="stats-grid" id="financeSummaryCards"></div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <h2>تسجيل مصروف جديد (بنزين / صيانة / يوميات)</h2>
-      </div>
-      <form id="addExpenseForm" class="form-grid">
-        <input type="text" id="expTitle" placeholder="بيان المصروف (مثال: بنزين العربية) *" required />
-        <input type="number" id="expAmount" step="0.01" min="0" placeholder="المبلغ (ج.م) *" required />
-        <input type="date" id="expDate" required />
-        <button type="submit" class="btn-primary">+ تسجيل المصروف</button>
-      </form>
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <h2>سجل المصروفات</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>التاريخ</th>
-              <th>البيان</th>
-              <th>المبلغ</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody id="expensesTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 5. النسخ الاحتياطي ================= -->
-  <section id="backupTab" class="tab-section">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>حفظ واسترجاع نسخة احتياطية من البيانات</h2>
-      </div>
-      <p class="meta">يُفضل تنزيل نسخة احتياطية كل أسبوع لحفظ بيانات العملاء والمخزن والفواتير على جهازك.</p>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
-        <button type="button" id="btnExportBackup" class="btn-primary">⬇ تصدير نسخة احتياطية (JSON)</button>
-        <button type="button" id="btnDeepRecover" class="btn-warn">🔍 فحص واسترجاع أي بيانات قديمة في المتصفح</button>
-        <label class="btn-info" style="padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600;">
-          ⬆ استيراد نسخة احتياطية
-          <input type="file" id="importBackupInput" accept=".json" style="display:none;" />
-        </label>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- منطقة طباعة الإيصال -->
-<div id="receiptPrintArea" style="display:none;"></div>
-
-<script>
-  const WEEK_DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
-
-  const KEYS = {
-    customers: "albaraka_customers_v2",
-    products: "albaraka_products_v2",
-    invoices: "albaraka_invoices_v2",
-    expenses: "albaraka_expenses_v2"
-  };
-
-  function toISODate(d = new Date()) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
-
-  function addDaysToISO(iso, days) {
-    const base = iso ? new Date(iso + "T12:00:00") : new Date();
-    if (isNaN(base.getTime())) {
-      const now = new Date();
-      now.setDate(now.getDate() + days);
-      return toISODate(now);
+    // تحويل رقم اليوم في JS (0=الأحد .. 6=السبت) إلى أيام العمل
+    function getTodayWorkDay() {
+      const jsDay = new Date().getDay();
+      const map = {
+        6: "السبت",
+        0: "الأحد",
+        1: "الإثنين",
+        2: "الثلاثاء",
+        3: "الأربعاء",
+        4: "الخميس",
+        5: "السبت" // الجمعة ترحل للسبت تلقائياً
+      };
+      return map[jsDay] || "السبت";
     }
-    base.setDate(base.getDate() + days);
-    return toISODate(base);
-  }
 
-  function getDayNameFromISO(iso) {
-    const d = new Date((iso || toISODate()) + "T12:00:00");
-    const map = { 6: "السبت", 0: "الأحد", 1: "الإثنين", 2: "الثلاثاء", 3: "الأربعاء", 4: "الخميس", 5: "السبت" };
-    return map[d.getDay()] || "السبت";
-  }
-
-  function getTodayWorkDay() {
-    return getDayNameFromISO(toISODate());
-  }
-
-  function getNextDateForDayName(dayName) {
-    const today = new Date();
-    today.setHours(12, 0, 0, 0);
-    for (let i = 0; i < 8; i++) {
-      const c = new Date(today);
-      c.setDate(today.getDate() + i);
-      if (getDayNameFromISO(toISODate(c)) === dayName) return toISODate(c);
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
-    return toISODate(today);
-  }
 
-  function escapeHtml(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function buildMapUrl(raw) {
-    if (!raw) return "";
-    const t = raw.trim();
-    if (/^https?:\/\//i.test(t)) return t;
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t)}`;
-  }
-
-  // قراءة وترقية أي بيانات قديمة تلقائياً (حتى لو v2 فاضية أو المفتاح القديم مختلف)
-  function extractArrayFromParsed(parsed) {
-    if (Array.isArray(parsed)) return parsed;
-    if (parsed && typeof parsed === "object") {
-      for (const val of Object.values(parsed)) {
-        if (Array.isArray(val) && val.length > 0) return val;
+    function addDaysToISO(isoDate, daysToAdd) {
+      const base = isoDate ? new Date(isoDate + "T12:00:00") : new Date();
+      if (isNaN(base.getTime())) {
+        const now = new Date();
+        now.setDate(now.getDate() + daysToAdd);
+        return toISODate(now);
       }
+      base.setDate(base.getDate() + daysToAdd);
+      return toISODate(base);
     }
-    return null;
-  }
 
-  function smartScanStorage(type) {
-    const allKeys = Object.keys(localStorage);
-    const matches = {
-      customers: k => /cust|client|عملاء|عميل|route|خط/i.test(k) || k === "albaraka_customers",
-      products: k => /prod|inv|stock|item|مخزن|اصناف|أصناف|بضاع/i.test(k) && !/invoice|فاتور/i.test(k),
-      invoices: k => /invoice|sale|bill|receipt|فواتير|فاتور|مبيع/i.test(k),
-      expenses: k => /exp|cost|مصروف|مصاريف/i.test(k)
-    };
+    function getDayNameFromISO(isoDate) {
+      const d = new Date((isoDate || toISODate(new Date())) + "T12:00:00");
+      const map = {
+        6: "السبت",
+        0: "الأحد",
+        1: "الإثنين",
+        2: "الثلاثاء",
+        3: "الأربعاء",
+        4: "الخميس",
+        5: "السبت"
+      };
+      return map[d.getDay()] || "السبت";
+    }
 
-    let bestArr = [];
-    let fromOld = false;
+    function getNextDateForDayName(dayName) {
+      const targetIndex = WEEK_DAYS.indexOf(dayName);
+      if (targetIndex === -1) return toISODate(new Date());
 
-    const candidateKeys = [...new Set([
-      KEYS[type],
-      `albaraka_${type}`,
-      type,
-      ...allKeys.filter(matches[type])
-    ])];
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
 
-    for (const k of candidateKeys) {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      try {
-        const parsed = JSON.parse(raw);
-        const arr = extractArrayFromParsed(parsed);
-        if (Array.isArray(arr) && arr.length > bestArr.length) {
-          bestArr = arr;
-          fromOld = (k !== KEYS[type]);
+      for (let i = 0; i < 8; i++) {
+        const candidate = new Date(today);
+        candidate.setDate(today.getDate() + i);
+        if (getDayNameFromISO(toISODate(candidate)) === dayName) {
+          return toISODate(candidate);
         }
-      } catch (_) {}
+      }
+      return toISODate(today);
     }
 
-    if (bestArr.length === 0) {
-      for (const k of allKeys) {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(k));
-          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-            if (Array.isArray(parsed[type]) && parsed[type].length > 0) {
-              bestArr = parsed[type];
-              fromOld = true;
+    // ترقية وتوحيد بيانات العملاء القدامى تلقائياً بعد تحديث البرنامج
+    function loadAndMigrateCustomers() {
+      let rawList = null;
+      let foundOldKey = false;
+
+      for (const key of STORAGE_KEYS) {
+        const val = localStorage.getItem(key);
+        if (val) {
+          try {
+            const parsed = JSON.parse(val);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              rawList = parsed;
+              if (key !== ACTIVE_KEY) foundOldKey = true;
               break;
             }
-          }
-        } catch (_) {}
-      }
-    }
-
-    return { data: bestArr, fromOld };
-  }
-
-  function initData() {
-    const custRes = smartScanStorage("customers");
-    let migrated = 0;
-
-    const customers = custRes.data.map((c, idx) => {
-      const item = { ...c };
-      let changed = false;
-      if (!item.id) { item.id = `cust_${Date.now()}_${idx}`; changed = true; }
-      const name = item.name || item.customerName || item.shopName || item.title || `عميل #${idx + 1}`;
-      if (item.name !== name) { item.name = name; changed = true; }
-
-      const zone = (item.zone || item.area || item.region || item.district || item.route || "منطقة غير محددة").trim();
-      if (item.zone !== zone) { item.zone = zone; changed = true; }
-
-      const mapLink = (item.mapLink || item.location || item.gps || item.map || "").trim();
-      if (item.mapLink !== mapLink) { item.mapLink = mapLink; changed = true; }
-
-      const phone = (item.phone || item.mobile || item.tel || "").trim();
-      if (item.phone !== phone) { item.phone = phone; changed = true; }
-
-      let visitDay = item.visitDay || item.day;
-      if (!WEEK_DAYS.includes(visitDay)) {
-        visitDay = item.nextVisitDate ? getDayNameFromISO(item.nextVisitDate) : getTodayWorkDay();
-        changed = true;
-      }
-      item.visitDay = visitDay;
-
-      if (!item.nextVisitDate) {
-        item.nextVisitDate = getNextDateForDayName(visitDay);
-        changed = true;
-      }
-
-      if (changed || custRes.fromOld) migrated++;
-      return item;
-    });
-
-    const prodRes = smartScanStorage("products");
-    const products = prodRes.data.map((p, idx) => ({
-      id: p.id || `prod_${Date.now()}_${idx}`,
-      name: p.name || p.productName || p.title || `صنف #${idx + 1}`,
-      buyPrice: Number(p.buyPrice ?? p.costPrice ?? p.cost ?? 0),
-      sellPrice: Number(p.sellPrice ?? p.price ?? 0),
-      stock: Number(p.stock ?? p.qty ?? p.quantity ?? p.count ?? 0)
-    }));
-
-    const invRes = smartScanStorage("invoices");
-    const invoices = invRes.data;
-
-    const expRes = smartScanStorage("expenses");
-    const expenses = expRes.data;
-
-    localStorage.setItem(KEYS.customers, JSON.stringify(customers));
-    localStorage.setItem(KEYS.products, JSON.stringify(products));
-    localStorage.setItem(KEYS.invoices, JSON.stringify(invoices));
-    localStorage.setItem(KEYS.expenses, JSON.stringify(expenses));
-
-    if (migrated > 0) {
-      const b = document.getElementById("migrationBanner");
-      b.style.display = "block";
-      b.textContent = `تم تحديث وضبط بيانات ${migrated} عميل من الإصدار السابق تلقائياً (المناطق + أيام الأسبوع + الترحيل).`;
-    }
-
-    return { customers, products, invoices, expenses };
-  }
-
-  let state = initData();
-  let selectedDay = getTodayWorkDay();
-  let showAllCustomers = false;
-  let draftInvoiceItems = [];
-
-  function saveState() {
-    if (state.customers.length > 0 || !localStorage.getItem(KEYS.customers)) {
-      localStorage.setItem(KEYS.customers, JSON.stringify(state.customers));
-    }
-    if (state.products.length > 0 || !localStorage.getItem(KEYS.products)) {
-      localStorage.setItem(KEYS.products, JSON.stringify(state.products));
-    }
-    if (state.invoices.length > 0 || !localStorage.getItem(KEYS.invoices)) {
-      localStorage.setItem(KEYS.invoices, JSON.stringify(state.invoices));
-    }
-    if (state.expenses.length > 0 || !localStorage.getItem(KEYS.expenses)) {
-      localStorage.setItem(KEYS.expenses, JSON.stringify(state.expenses));
-    }
-  }
-
-  // التنقل بين التبويبات
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.add("active");
-      renderEverything();
-    });
-  });
-
-  // ================= منطق العملاء وخط السير =================
-  function rescheduleCustomerNextWeek(custId) {
-    const idx = state.customers.findIndex(c => c.id === custId);
-    if (idx === -1) return;
-    const c = state.customers[idx];
-    const base = c.nextVisitDate || toISODate();
-    const nextDate = addDaysToISO(base, 7);
-    state.customers[idx] = {
-      ...c,
-      lastVisitDate: toISODate(),
-      nextVisitDate: nextDate,
-      visitDay: getDayNameFromISO(nextDate)
-    };
-  }
-
-  window.markVisited = function(id) {
-    rescheduleCustomerNextWeek(id);
-    saveState();
-    renderEverything();
-  };
-
-  window.postponeOneDay = function(id) {
-    const idx = state.customers.findIndex(c => c.id === id);
-    if (idx === -1) return;
-    const c = state.customers[idx];
-    const nextDate = addDaysToISO(c.nextVisitDate || toISODate(), 1);
-    state.customers[idx] = {
-      ...c,
-      nextVisitDate: nextDate,
-      visitDay: getDayNameFromISO(nextDate)
-    };
-    saveState();
-    renderEverything();
-  };
-
-  window.changeCustDay = function(id, newDay) {
-    const idx = state.customers.findIndex(c => c.id === id);
-    if (idx === -1 || !WEEK_DAYS.includes(newDay)) return;
-    state.customers[idx] = {
-      ...state.customers[idx],
-      visitDay: newDay,
-      nextVisitDate: getNextDateForDayName(newDay)
-    };
-    saveState();
-    renderEverything();
-  };
-
-  window.deleteCustomer = function(id) {
-    if (!confirm("حذف هذا العميل نهائياً؟")) return;
-    state.customers = state.customers.filter(c => c.id !== id);
-    saveState();
-    renderEverything();
-  };
-
-  window.quickInvoiceForCustomer = function(id) {
-    document.querySelector('[data-tab="invoicesTab"]').click();
-    document.getElementById("invCustomerSelect").value = id;
-  };
-
-  document.getElementById("addCustomerForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const name = document.getElementById("custName").value.trim();
-    const zone = document.getElementById("custZone").value.trim();
-    const mapLink = document.getElementById("custMap").value.trim();
-    const phone = document.getElementById("custPhone").value.trim();
-    const visitDay = document.getElementById("custDay").value;
-    if (!name || !zone) return;
-
-    state.customers.push({
-      id: `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      name,
-      zone,
-      mapLink,
-      phone,
-      visitDay,
-      nextVisitDate: getNextDateForDayName(visitDay),
-      lastVisitDate: null
-    });
-
-    saveState();
-    e.target.reset();
-    document.getElementById("custDay").value = visitDay;
-    showAllCustomers = false;
-    selectedDay = visitDay;
-    renderEverything();
-  });
-
-  function renderRoutesAndCustomers() {
-    document.getElementById("headerTodayInfo").textContent =
-      `اليوم: ${getTodayWorkDay()} (${toISODate()}) — إجمالي العملاء: ${state.customers.length}`;
-    document.getElementById("customersTotalBadge").textContent = `${state.customers.length} عميل مسجل`;
-
-    const daysBar = document.getElementById("daysBar");
-    daysBar.innerHTML = "";
-    WEEK_DAYS.forEach(day => {
-      const list = state.customers.filter(c => c.visitDay === day);
-      const zonesCount = new Set(list.map(c => c.zone)).size;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `day-btn ${!showAllCustomers && selectedDay === day ? "active" : ""}`;
-      btn.innerHTML = `<div>${day}</div><small>${list.length} عميل • ${zonesCount} منطقة</small>`;
-      btn.onclick = () => {
-        showAllCustomers = false;
-        selectedDay = day;
-        document.getElementById("zoneFilter").value = "ALL";
-        renderRoutesAndCustomers();
-      };
-      daysBar.appendChild(btn);
-    });
-
-    let list = showAllCustomers
-      ? [...state.customers]
-      : state.customers.filter(c => c.visitDay === selectedDay);
-
-    const zoneSelect = document.getElementById("zoneFilter");
-    const prevZone = zoneSelect.value;
-    const zones = [...new Set(list.map(c => c.zone))].sort((a, b) => a.localeCompare(b, "ar"));
-    zoneSelect.innerHTML = `<option value="ALL">كل المناطق (${zones.length})</option>` +
-      zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join("");
-    zoneSelect.value = zones.includes(prevZone) ? prevZone : "ALL";
-
-    if (zoneSelect.value !== "ALL") {
-      list = list.filter(c => c.zone === zoneSelect.value);
-    }
-
-    const q = document.getElementById("custSearch").value.trim().toLowerCase();
-    if (q) {
-      list = list.filter(c =>
-        (c.name || "").toLowerCase().includes(q) ||
-        (c.zone || "").toLowerCase().includes(q) ||
-        (c.phone || "").toLowerCase().includes(q)
-      );
-    }
-
-    const container = document.getElementById("scheduleContainer");
-    if (list.length === 0) {
-      container.innerHTML = `<div class="empty">لا يوجد عملاء في هذا العرض حالياً.</div>`;
-      return;
-    }
-
-    const grouped = {};
-    list.forEach(c => {
-      const z = c.zone || "منطقة غير محددة";
-      if (!grouped[z]) grouped[z] = [];
-      grouped[z].push(c);
-    });
-
-    container.innerHTML = "";
-    Object.keys(grouped).sort((a, b) => a.localeCompare(b, "ar")).forEach(zoneName => {
-      const group = grouped[zoneName];
-      const block = document.createElement("div");
-      block.className = "zone-block";
-      block.innerHTML = `
-        <div class="zone-header">
-          <span class="zone-title">📍 منطقة: ${escapeHtml(zoneName)}</span>
-          <span class="badge">${group.length} عميل</span>
-        </div>
-        <div class="customers-grid"></div>
-      `;
-
-      const grid = block.querySelector(".customers-grid");
-      group.forEach(c => {
-        const mapUrl = buildMapUrl(c.mapLink);
-        const card = document.createElement("div");
-        card.className = "customer-card";
-        card.innerHTML = `
-          <div>
-            <h3>${escapeHtml(c.name)}</h3>
-            <div class="meta">المنطقة: <strong>${escapeHtml(c.zone)}</strong></div>
-            <div class="meta">اليوم: <strong>${escapeHtml(c.visitDay)}</strong> | الزيارة القادمة: <strong>${escapeHtml(c.nextVisitDate || "")}</strong></div>
-            ${c.phone ? `<div class="meta">هاتف: ${escapeHtml(c.phone)}</div>` : ""}
-            ${c.lastVisitDate ? `<div class="meta">آخر زيارة: ${escapeHtml(c.lastVisitDate)}</div>` : ""}
-          </div>
-          <div class="actions-row">
-            <button type="button" class="btn-primary" onclick="markVisited('${c.id}')">✔ تمت الزيارة (+7 أيام)</button>
-            <button type="button" class="btn-info" onclick="quickInvoiceForCustomer('${c.id}')">فاتورة</button>
-            <button type="button" class="btn-warn" onclick="postponeOneDay('${c.id}')">لبكرة</button>
-            ${mapUrl ? `<a class="btn-info" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">🗺 الموقع</a>` : ""}
-            <select onchange="changeCustDay('${c.id}', this.value)" style="width:auto; padding:5px 6px; font-size:0.76rem;">
-              ${WEEK_DAYS.map(d => `<option value="${d}" ${c.visitDay === d ? "selected" : ""}>${d}</option>`).join("")}
-            </select>
-            <button type="button" class="btn-danger" onclick="deleteCustomer('${c.id}')">حذف</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-
-      container.appendChild(block);
-    });
-  }
-
-  document.getElementById("custSearch").addEventListener("input", renderRoutesAndCustomers);
-  document.getElementById("zoneFilter").addEventListener("change", renderRoutesAndCustomers);
-  document.getElementById("btnShowAllCustomers").addEventListener("click", () => {
-    showAllCustomers = true;
-    renderRoutesAndCustomers();
-  });
-  document.getElementById("btnResetToday").addEventListener("click", () => {
-    showAllCustomers = false;
-    selectedDay = getTodayWorkDay();
-    document.getElementById("custSearch").value = "";
-    document.getElementById("zoneFilter").value = "ALL";
-    renderRoutesAndCustomers();
-  });
-
-  // ================= منطق المخزن =================
-  document.getElementById("addProductForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const name = document.getElementById("prodName").value.trim();
-    const buyPrice = Number(document.getElementById("prodBuyPrice").value);
-    const sellPrice = Number(document.getElementById("prodSellPrice").value);
-    const stock = Number(document.getElementById("prodStock").value);
-    if (!name) return;
-
-    const existing = state.products.find(p => p.name === name);
-    if (existing) {
-      existing.buyPrice = buyPrice;
-      existing.sellPrice = sellPrice;
-      existing.stock += stock;
-    } else {
-      state.products.push({
-        id: `prod_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        name,
-        buyPrice,
-        sellPrice,
-        stock
-      });
-    }
-    saveState();
-    e.target.reset();
-    renderEverything();
-  });
-
-  window.adjustStock = function(id, delta) {
-    const p = state.products.find(x => x.id === id);
-    if (!p) return;
-    p.stock = Math.max(0, Number(p.stock) + delta);
-    saveState();
-    renderEverything();
-  };
-
-  window.deleteProduct = function(id) {
-    if (!confirm("حذف هذا الصنف من المخزن؟")) return;
-    state.products = state.products.filter(x => x.id !== id);
-    saveState();
-    renderEverything();
-  };
-
-  function renderInventory() {
-    const tbody = document.getElementById("inventoryTableBody");
-    let totalCostVal = 0;
-
-    if (state.products.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد أصناف بالمخزن بعد.</td></tr>`;
-    } else {
-      tbody.innerHTML = state.products.map(p => {
-        totalCostVal += p.buyPrice * p.stock;
-        const unitProfit = p.sellPrice - p.buyPrice;
-        return `
-          <tr>
-            <td><strong>${escapeHtml(p.name)}</strong></td>
-            <td>${p.buyPrice.toFixed(2)}</td>
-            <td>${p.sellPrice.toFixed(2)}</td>
-            <td style="color:var(--primary);">${unitProfit.toFixed(2)}</td>
-            <td><strong>${p.stock}</strong></td>
-            <td>
-              <button type="button" onclick="adjustStock('${p.id}', 1)" style="padding:3px 8px;">+1</button>
-              <button type="button" onclick="adjustStock('${p.id}', -1)" style="padding:3px 8px;">-1</button>
-            </td>
-            <td><button type="button" class="btn-danger" onclick="deleteProduct('${p.id}')" style="padding:4px 8px;">حذف</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("inventoryValueBadge").textContent = `قيمة البضاعة بالتكلفة: ${totalCostVal.toFixed(2)} ج.م`;
-  }
-
-  // ================= منطق الفواتير =================
-  function renderInvoiceFormSelectors() {
-    const custSel = document.getElementById("invCustomerSelect");
-    const prevCust = custSel.value;
-    custSel.innerHTML = state.customers.length
-      ? state.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.zone)})</option>`).join("")
-      : `<option value="">أضف عميلاً أولاً</option>`;
-    if (prevCust && state.customers.some(c => c.id === prevCust)) custSel.value = prevCust;
-
-    const prodSel = document.getElementById("invProductSelect");
-    const prevProd = prodSel.value;
-    prodSel.innerHTML = state.products.length
-      ? state.products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (متاح: ${p.stock} | سعر: ${p.sellPrice})</option>`).join("")
-      : `<option value="">أضف أصنافاً للمخزن أولاً</option>`;
-    if (prevProd && state.products.some(p => p.id === prevProd)) prodSel.value = prevProd;
-
-    const selectedProd = state.products.find(p => p.id === prodSel.value);
-    if (selectedProd) {
-      document.getElementById("invUnitPrice").value = selectedProd.sellPrice;
-    }
-  }
-
-  document.getElementById("invProductSelect").addEventListener("change", e => {
-    const p = state.products.find(x => x.id === e.target.value);
-    if (p) document.getElementById("invUnitPrice").value = p.sellPrice;
-  });
-
-  document.getElementById("btnAddInvoiceItem").addEventListener("click", () => {
-    const prodId = document.getElementById("invProductSelect").value;
-    const qty = Number(document.getElementById("invQty").value);
-    const unitPrice = Number(document.getElementById("invUnitPrice").value);
-    const prod = state.products.find(p => p.id === prodId);
-
-    if (!prod || qty <= 0) return;
-    if (qty > prod.stock) {
-      alert(`الكمية المطلوبة (${qty}) أكبر من المتاح في المخزن (${prod.stock}).`);
-      return;
-    }
-
-    draftInvoiceItems.push({
-      productId: prod.id,
-      productName: prod.name,
-      qty,
-      unitPrice,
-      buyPrice: prod.buyPrice,
-      total: qty * unitPrice
-    });
-
-    renderDraftInvoiceTable();
-  });
-
-  window.removeDraftItem = function(index) {
-    draftInvoiceItems.splice(index, 1);
-    renderDraftInvoiceTable();
-  };
-
-  function renderDraftInvoiceTable() {
-    const tbody = document.getElementById("currentInvoiceItemsBody");
-    let sum = 0;
-    if (draftInvoiceItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">لم يتم إضافة أصناف للفاتورة بعد.</td></tr>`;
-    } else {
-      tbody.innerHTML = draftInvoiceItems.map((it, idx) => {
-        sum += it.total;
-        return `
-          <tr>
-            <td>${escapeHtml(it.productName)}</td>
-            <td>${it.qty}</td>
-            <td>${it.unitPrice.toFixed(2)}</td>
-            <td><strong>${it.total.toFixed(2)}</strong></td>
-            <td><button type="button" class="btn-danger" onclick="removeDraftItem(${idx})" style="padding:3px 8px;">X</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-    document.getElementById("currentInvoiceTotal").textContent = sum.toFixed(2);
-  }
-
-  document.getElementById("btnSaveInvoice").addEventListener("click", () => {
-    const custId = document.getElementById("invCustomerSelect").value;
-    const customer = state.customers.find(c => c.id === custId);
-    if (!customer) {
-      alert("اختر العميل أولاً.");
-      return;
-    }
-    if (draftInvoiceItems.length === 0) {
-      alert("أضف صنفاً واحداً على الأقل للفاتورة.");
-      return;
-    }
-
-    // خصم الكميات من المخزن
-    draftInvoiceItems.forEach(item => {
-      const p = state.products.find(x => x.id === item.productId);
-      if (p) p.stock = Math.max(0, p.stock - item.qty);
-    });
-
-    const totalAmount = draftInvoiceItems.reduce((acc, i) => acc + i.total, 0);
-    const totalProfit = draftInvoiceItems.reduce((acc, i) => acc + ((i.unitPrice - i.buyPrice) * i.qty), 0);
-
-    const invoice = {
-      id: `INV-${Date.now().toString().slice(-6)}`,
-      date: toISODate(),
-      customerId: customer.id,
-      customerName: customer.name,
-      customerZone: customer.zone,
-      paymentType: document.getElementById("invPaymentType").value,
-      notes: document.getElementById("invNotes").value.trim(),
-      items: [...draftInvoiceItems],
-      totalAmount,
-      totalProfit
-    };
-
-    state.invoices.unshift(invoice);
-    // ترحيل العميل للأسبوع القادم أوتوماتيك
-    rescheduleCustomerNextWeek(customer.id);
-
-    draftInvoiceItems = [];
-    document.getElementById("invNotes").value = "";
-    saveState();
-    renderEverything();
-    alert(`تم حفظ الفاتورة (${invoice.id}) وترحيل العميل (${customer.name}) للأسبوع القادم تلقائياً.`);
-  });
-
-  window.printInvoice = function(invId) {
-    const inv = state.invoices.find(i => i.id === invId);
-    if (!inv) return;
-    const area = document.getElementById("receiptPrintArea");
-    area.style.display = "block";
-    area.innerHTML = `
-      <div style="direction:rtl; font-family:Arial, sans-serif; max-width:420px; margin:auto;">
-        <div style="text-align:center; margin-bottom:8px;">
-          <h2 style="margin:0 0 4px;">البركة لتوزيع المواد الغذائية</h2>
-          <div style="font-size:14px; font-weight:700; margin-bottom:4px;">موزع معتمد</div>
-          <div style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:#fff7ed; border:1px solid #fdba74; color:#ea580c; padding:4px 14px; border-radius:10px; font-weight:800;">
-            <span style="font-size:15px; letter-spacing:0.5px; line-height:1.1;">viva</span>
-            <svg width="26" height="10" viewBox="0 0 32 12" fill="none" aria-hidden="true">
-              <path d="M3 2C6 9 26 9 29 2" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
-        <p style="text-align:center; margin-top:0; font-size:13px;">فاتورة مبيعات رقم: ${escapeHtml(inv.id)}</p>
-        <hr/>
-        <p><strong>العميل:</strong> ${escapeHtml(inv.customerName)} (${escapeHtml(inv.customerZone)})</p>
-        <p><strong>التاريخ:</strong> ${escapeHtml(inv.date)} | <strong>الدفع:</strong> ${escapeHtml(inv.paymentType)}</p>
-        <table style="width:100%; border-collapse:collapse; margin-top:10px;" border="1" cellpadding="6">
-          <thead>
-            <tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
-          </thead>
-          <tbody>
-            ${inv.items.map(it => `
-              <tr>
-                <td>${escapeHtml(it.productName)}</td>
-                <td>${it.qty}</td>
-                <td>${it.unitPrice.toFixed(2)}</td>
-                <td>${it.total.toFixed(2)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-        <h3 style="text-align:left;">الإجمالي: ${inv.totalAmount.toFixed(2)} ج.م</h3>
-      </div>
-    `;
-    window.print();
-    area.style.display = "none";
-  };
-
-  function renderInvoicesHistory() {
-    const tbody = document.getElementById("invoicesHistoryBody");
-    if (state.invoices.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد فواتير مسجلة بعد.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = state.invoices.map(inv => `
-      <tr>
-        <td><strong>${escapeHtml(inv.id)}</strong></td>
-        <td>${escapeHtml(inv.date)}</td>
-        <td>${escapeHtml(inv.customerName)}</td>
-        <td>${escapeHtml(inv.customerZone || "")}</td>
-        <td>${escapeHtml(inv.paymentType)}</td>
-        <td><strong>${Number(inv.totalAmount).toFixed(2)} ج.م</strong></td>
-        <td><button type="button" class="btn-info" onclick="printInvoice('${inv.id}')" style="padding:4px 8px;">طباعة</button></td>
-      </tr>
-    `).join("");
-  }
-
-  // ================= منطق المصاريف والأرباح =================
-  document.getElementById("expDate").value = toISODate();
-  document.getElementById("addExpenseForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const title = document.getElementById("expTitle").value.trim();
-    const amount = Number(document.getElementById("expAmount").value);
-    const date = document.getElementById("expDate").value;
-    if (!title || amount <= 0) return;
-
-    state.expenses.unshift({
-      id: `exp_${Date.now()}`,
-      title,
-      amount,
-      date
-    });
-    saveState();
-    e.target.reset();
-    document.getElementById("expDate").value = toISODate();
-    renderEverything();
-  });
-
-  window.deleteExpense = function(id) {
-    state.expenses = state.expenses.filter(x => x.id !== id);
-    saveState();
-    renderEverything();
-  };
-
-  function renderExpensesAndFinance() {
-    const totalSales = state.invoices.reduce((s, i) => s + Number(i.totalAmount || 0), 0);
-    const grossProfit = state.invoices.reduce((s, i) => s + Number(i.totalProfit || 0), 0);
-    const totalExpenses = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-    const netProfit = grossProfit - totalExpenses;
-
-    document.getElementById("financeSummaryCards").innerHTML = `
-      <div class="stat-card">
-        <div class="label">إجمالي المبيعات</div>
-        <div class="value" style="color:var(--info);">${totalSales.toFixed(2)} ج.م</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">إجمالي ربح الفواتير</div>
-        <div class="value" style="color:var(--primary);">${grossProfit.toFixed(2)} ج.م</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">إجمالي المصروفات</div>
-        <div class="value" style="color:var(--warn);">${totalExpenses.toFixed(2)} ج.م</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">صافي الربح</div>
-        <div class="value" style="color:${netProfit >= 0 ? "var(--primary)" : "var(--danger)"};">${netProfit.toFixed(2)} ج.م</div>
-      </div>
-    `;
-
-    const tbody = document.getElementById("expensesTableBody");
-    if (state.expenses.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">لا توجد مصروفات مسجلة.</td></tr>`;
-    } else {
-      tbody.innerHTML = state.expenses.map(e => `
-        <tr>
-          <td>${escapeHtml(e.date)}</td>
-          <td>${escapeHtml(e.title)}</td>
-          <td><strong>${Number(e.amount).toFixed(2)} ج.م</strong></td>
-          <td><button type="button" class="btn-danger" onclick="deleteExpense('${e.id}')" style="padding:4px 8px;">حذف</button></td>
-        </tr>
-      `).join("");
-    }
-  }
-
-  // ================= النسخ الاحتياطي =================
-  document.getElementById("btnDeepRecover").addEventListener("click", () => {
-    const keys = Object.keys(localStorage);
-    let report = [];
-    keys.forEach(k => {
-      try {
-        const val = JSON.parse(localStorage.getItem(k));
-        if (Array.isArray(val) && val.length > 0) {
-          report.push(`${k}: (${val.length} عنصر)`);
-        } else if (val && typeof val === "object") {
-          report.push(`${k}: (كائن بيانات)`);
+          } catch (_) {}
         }
-      } catch (_) {}
-    });
-    state = initData();
-    renderEverything();
-    alert(report.length
-      ? "تم الفحص وإعادة التحميل! المفاتيح الموجودة حالياً في المتصفح:\n" + report.join("\n")
-      : "لم يتم العثور على بيانات مخزنة في هذا المسار. افتح الملف من نفس المجلد القديم أو استورد ملف JSON.");
-  });
-
-  document.getElementById("btnExportBackup").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `albaraka-backup-${toISODate()}.json`;
-    a.click();
-  });
-
-  document.getElementById("importBackupInput").addEventListener("change", e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        if (parsed.customers) localStorage.setItem(KEYS.customers, JSON.stringify(parsed.customers));
-        if (parsed.products) localStorage.setItem(KEYS.products, JSON.stringify(parsed.products));
-        if (parsed.invoices) localStorage.setItem(KEYS.invoices, JSON.stringify(parsed.invoices));
-        if (parsed.expenses) localStorage.setItem(KEYS.expenses, JSON.stringify(parsed.expenses));
-        state = initData();
-        renderEverything();
-        alert("تم استعادة النسخة الاحتياطية وضبط البيانات بنجاح.");
-      } catch (err) {
-        alert("ملف النسخة الاحتياطية غير صالح.");
       }
-    };
-    reader.readAsText(file);
-  });
 
-  function renderEverything() {
-    renderRoutesAndCustomers();
-    renderInventory();
-    renderInvoiceFormSelectors();
-    renderDraftInvoiceTable();
-    renderInvoicesHistory();
-    renderExpensesAndFinance();
-  }
+      if (!rawList) return [];
 
-  document.getElementById("custDay").value = getTodayWorkDay();
-  renderEverything();
-</script>
+      let migratedCount = 0;
+      const normalized = rawList.map((item, idx) => {
+        const copy = { ...item };
+        let changed = false;
+
+        if (!copy.id) {
+          copy.id = `cust_${Date.now()}_${idx}`;
+          changed = true;
+        }
+
+        const name = copy.name || copy.customerName || copy.title || copy.shopName || `عميل #${idx + 1}`;
+        if (copy.name !== name) {
+          copy.name = name;
+          changed = true;
+        }
+
+        const zone = (copy.zone || copy.area || copy.region || copy.district || copy.route || "منطقة غير محددة").trim();
+        if (copy.zone !== zone) {
+          copy.zone = zone;
+          changed = true;
+        }
+
+        const mapLink = (copy.mapLink || copy.location || copy.gps || copy.map || "").trim();
+        if (copy.mapLink !== mapLink) {
+          copy.mapLink = mapLink;
+          changed = true;
+        }
+
+        const phone = (copy.phone || copy.tel || copy.mobile || "").trim();
+        if (copy.phone !== phone) {
+          copy.phone = phone;
+          changed = true;
+        }
+
+        let visitDay = copy.visitDay || copy.day;
+        if (!WEEK_DAYS.includes(visitDay)) {
+          visitDay = copy.nextVisitDate ? getDayNameFromISO(copy.nextVisitDate) : getTodayWorkDay();
+          changed = true;
+        }
+        copy.visitDay = visitDay;
+
+        if (!copy.nextVisitDate) {
+          copy.nextVisitDate = getNextDateForDayName(visitDay);
+          changed = true;
+        }
+
+        if (changed || foundOldKey) migratedCount++;
+        return copy;
+      });
+
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(normalized));
+
+      if (migratedCount > 0) {
+        const banner = document.getElementById("migrationBanner");
+        banner.style.display = "block";
+        banner.textContent = `تم تحديث وضبط بيانات ${migratedCount} عميل تلقائياً ليتوافق مع تقسيم الأيام والمناطق والترحيل الأسبوعي.`;
+      }
+
+      return normalized;
+    }
+
+    let customers = loadAndMigrateCustomers();
+    let selectedDay = getTodayWorkDay();
+    let showAllMode = false;
+
+    function saveCustomers() {
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(customers));
+    }
+
+    function buildMapUrl(rawLocation) {
+      if (!rawLocation) return "";
+      const trimmed = rawLocation.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      // لو المستخدم كتب إحداثيات مثل 30.29,31.74 أو اسم مكان
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+    }
+
+    function markVisited(id) {
+      const idx = customers.findIndex(c => c.id === id);
+      if (idx === -1) return;
+
+      const current = customers[idx];
+      const baseDate = current.nextVisitDate || toISODate(new Date());
+      const nextDate = addDaysToISO(baseDate, 7);
+
+      customers[idx] = {
+        ...current,
+        lastVisitDate: toISODate(new Date()),
+        nextVisitDate: nextDate,
+        visitDay: getDayNameFromISO(nextDate)
+      };
+
+      saveCustomers();
+      renderAll();
+    }
+
+    function postponeOneDay(id) {
+      const idx = customers.findIndex(c => c.id === id);
+      if (idx === -1) return;
+
+      const current = customers[idx];
+      const baseDate = current.nextVisitDate || toISODate(new Date());
+      const nextDate = addDaysToISO(baseDate, 1);
+
+      customers[idx] = {
+        ...current,
+        nextVisitDate: nextDate,
+        visitDay: getDayNameFromISO(nextDate)
+      };
+
+      saveCustomers();
+      renderAll();
+    }
+
+    function changeCustomerDay(id, newDay) {
+      const idx = customers.findIndex(c => c.id === id);
+      if (idx === -1 || !WEEK_DAYS.includes(newDay)) return;
+
+      customers[idx] = {
+        ...customers[idx],
+        visitDay: newDay,
+        nextVisitDate: getNextDateForDayName(newDay)
+      };
+
+      saveCustomers();
+      renderAll();
+    }
+
+    function deleteCustomer(id) {
+      if (!confirm("هل أنت متأكد من حذف هذا العميل؟")) return;
+      customers = customers.filter(c => c.id !== id);
+      saveCustomers();
+      renderAll();
+    }
+
+    function renderHeaderAndDays() {
+      const todayISO = toISODate(new Date());
+      const todayDayName = getTodayWorkDay();
+      document.getElementById("todayLabel").textContent = `اليوم: ${todayDayName} (${todayISO})`;
+      document.getElementById("totalStats").textContent = `إجمالي العملاء: ${customers.length}`;
+
+      const daysBar = document.getElementById("daysBar");
+      daysBar.innerHTML = "";
+
+      WEEK_DAYS.forEach(day => {
+        const dayList = customers.filter(c => c.visitDay === day);
+        const zonesCount = new Set(dayList.map(c => c.zone)).size;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `day-btn ${!showAllMode && selectedDay === day ? "active" : ""}`;
+        btn.innerHTML = `
+          <div>${day}</div>
+          <small>${dayList.length} عميل • ${zonesCount} منطقة</small>
+        `;
+        btn.onclick = () => {
+          showAllMode = false;
+          selectedDay = day;
+          document.getElementById("zoneFilter").value = "ALL";
+          renderAll();
+        };
+        daysBar.appendChild(btn);
+      });
+    }
+
+    function updateZoneFilterOptions(baseList) {
+      const select = document.getElementById("zoneFilter");
+      const currentVal = select.value;
+      const zones = [...new Set(baseList.map(c => c.zone))].sort((a, b) => a.localeCompare(b, "ar"));
+
+      select.innerHTML = `<option value="ALL">كل المناطق (${zones.length})</option>`;
+      zones.forEach(z => {
+        const opt = document.createElement("option");
+        opt.value = z;
+        opt.textContent = z;
+        select.appendChild(opt);
+      });
+
+      if (zones.includes(currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function renderSchedule() {
+      const container = document.getElementById("scheduleContainer");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      let list = showAllMode
+        ? [...customers]
+        : customers.filter(c => c.visitDay === selectedDay);
+
+      updateZoneFilterOptions(list);
+      const selectedZone = document.getElementById("zoneFilter").value;
+
+      if (selectedZone !== "ALL") {
+        list = list.filter(c => c.zone === selectedZone);
+      }
+
+      if (query) {
+        list = list.filter(c =>
+          (c.name || "").toLowerCase().includes(query) ||
+          (c.zone || "").toLowerCase().includes(query) ||
+          (c.phone || "").toLowerCase().includes(query)
+        );
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty">
+            لا يوجد عملاء مطابقون للعرض الحالي (${showAllMode ? "كل الأيام" : selectedDay}).
+          </div>
+        `;
+        return;
+      }
+
+      // تجميع العملاء حسب المنطقة
+      const groupedByZone = {};
+      list.forEach(c => {
+        const z = c.zone || "منطقة غير محددة";
+        if (!groupedByZone[z]) groupedByZone[z] = [];
+        groupedByZone[z].push(c);
+      });
+
+      const sortedZones = Object.keys(groupedByZone).sort((a, b) => a.localeCompare(b, "ar"));
+      container.innerHTML = "";
+
+      sortedZones.forEach(zoneName => {
+        const zoneCustomers = groupedByZone[zoneName];
+        const zoneDiv = document.createElement("div");
+        zoneDiv.className = "zone-block";
+
+        zoneDiv.innerHTML = `
+          <div class="zone-header">
+            <span class="zone-name">📍 منطقة: ${escapeHtml(zoneName)}</span>
+            <span class="badge">${zoneCustomers.length} عميل</span>
+          </div>
+          <div class="customers-grid"></div>
+        `;
+
+        const grid = zoneDiv.querySelector(".customers-grid");
+
+        zoneCustomers.forEach(c => {
+          const mapUrl = buildMapUrl(c.mapLink);
+          const card = document.createElement("div");
+          card.className = "customer-card";
+
+          card.innerHTML = `
+            <div>
+              <h3 class="customer-name">${escapeHtml(c.name)}</h3>
+              <div class="customer-meta">المنطقة: <strong>${escapeHtml(c.zone)}</strong></div>
+              <div class="customer-meta">اليوم المجدول: <strong>${escapeHtml(c.visitDay)}</strong> — الزيارة القادمة: <strong>${escapeHtml(c.nextVisitDate || "")}</strong></div>
+              ${c.phone ? `<div class="customer-meta">الهاتف: ${escapeHtml(c.phone)}</div>` : ""}
+              ${c.lastVisitDate ? `<div class="customer-meta">آخر زيارة: ${escapeHtml(c.lastVisitDate)}</div>` : ""}
+            </div>
+
+            <div class="card-actions">
+              <button type="button" class="btn-primary" onclick="markVisited('${c.id}')">✔ تمت الزيارة (+7 أيام)</button>
+              <button type="button" class="btn-warn" onclick="postponeOneDay('${c.id}')">تأجيل لبكرة</button>
+              ${mapUrl ? `<a class="btn-info" href="${escapeAttr(mapUrl)}" target="_blank" rel="noopener">🗺 الموقع</a>` : ""}
+              <select aria-label="تغيير يوم الزيارة" onchange="changeCustomerDay('${c.id}', this.value)" style="width:auto; padding:5px 7px; font-size:0.78rem;">
+                ${WEEK_DAYS.map(d => `<option value="${d}" ${c.visitDay === d ? "selected" : ""}>${d}</option>`).join("")}
+              </select>
+              <button type="button" class="btn-danger" onclick="deleteCustomer('${c.id}')">حذف</button>
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+
+        container.appendChild(zoneDiv);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      renderHeaderAndDays();
+      renderSchedule();
+    }
+
+    document.getElementById("addCustomerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const zone = document.getElementById("custZone").value.trim();
+      const mapLink = document.getElementById("custMap").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const visitDay = document.getElementById("custDay").value;
+
+      if (!name || !zone) return;
+
+      customers.push({
+        id: `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        zone,
+        mapLink,
+        phone,
+        visitDay,
+        nextVisitDate: getNextDateForDayName(visitDay),
+        lastVisitDate: null
+      });
+
+      saveCustomers();
+      this.reset();
+      document.getElementById("custDay").value = visitDay;
+      showAllMode = false;
+      selectedDay = visitDay;
+      renderAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderSchedule);
+    document.getElementById("zoneFilter").addEventListener("change", renderSchedule);
+
+    document.getElementById("showAllCustomersBtn").addEventListener("click", () => {
+      showAllMode = true;
+      renderAll();
+    });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      showAllMode = false;
+      selectedDay = getTodayWorkDay();
+      document.getElementById("searchInput").value = "";
+      document.getElementById("zoneFilter").value = "ALL";
+      renderAll();
+    });
+
+    // ضبط القائمة المنسدلة الافتراضية على يوم اليوم
+    document.getElementById("custDay").value = getTodayWorkDay();
+    renderAll();
+  </script>
 </body>
 </html>
