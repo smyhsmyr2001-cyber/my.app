@@ -243,14 +243,14 @@
           </span>
           <span class="text-[10px] font-bold text-slate-700">المخزون</span>
         </button>
-        <button type="button" onclick="openPage('merchants');setMerchSubTab('route')"
+        <button type="button" onclick="openPage('merchants')"
           class="icon-btn bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-col items-center gap-1">
           <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
             <svg class="w-4 h-4">
-              <use href="#ico-gps"></use>
+              <use href="#ico-users"></use>
             </svg>
           </span>
-          <span class="text-[10px] font-bold text-slate-700">خط السير</span>
+          <span class="text-[10px] font-bold text-slate-700">التجار</span>
         </button>
         <button type="button" onclick="openPage('finance')"
           class="icon-btn bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-col items-center gap-1">
@@ -263,23 +263,19 @@
         </button>
       </div>
 
-      <!-- Due & Weekly Visits Reminder / Notification Box -->
+      <!-- Due Visits Reminder -->
       <div id="dueBox" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3">
-        <div class="flex justify-between items-center gap-2">
-          <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-amber-700">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+            <svg class="w-4 h-4">
               <use href="#ico-gps"></use>
             </svg>
-            إشعار مواعيد الزيارات الأسبوعية
+            مواعيد زيارات مستحقة
           </span>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="enableBrowserVisitNotifications()"
-              class="text-[10px] bg-blue-700 text-white px-2 py-1 rounded-lg font-bold">تفعيل التنبيه</button>
-            <button type="button" onclick="openPage('merchants');setMerchSubTab('route')"
-              class="text-[11px] bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold">خط السير</button>
-          </div>
+          <button type="button" onclick="openPage('merchants')"
+            class="text-[11px] bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold">فتح</button>
         </div>
-        <div id="dueList" class="mt-2 space-y-1.5 text-xs text-amber-950"></div>
+        <div id="dueList" class="mt-2 space-y-1 text-xs text-amber-950"></div>
       </div>
 
       <!-- ================= 1. SALES INVOICES ================= -->
@@ -384,150 +380,73 @@
         </div>
       </section>
 
-      <!-- ================= 2. MERCHANTS & WEEKLY ROUTE SCHEDULE ================= -->
-      <section id="page-merchants" class="hidden space-y-3.5">
-
-        <!-- Merchants Sub-Navigation: Route Schedule vs Merchants List -->
-        <div
-          class="grid grid-cols-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm text-xs font-extrabold gap-1">
-          <button type="button" id="merchTabBtn-route" onclick="setMerchSubTab('route')"
-            class="py-2.5 rounded-xl bg-blue-700 text-white flex items-center justify-center gap-1.5 shadow-sm">
-            <svg class="w-4 h-4">
-              <use href="#ico-gps"></use>
-            </svg>
-            خط السير وجدولة الأسبوع
-          </button>
-          <button type="button" id="merchTabBtn-list" onclick="setMerchSubTab('list')"
-            class="py-2.5 rounded-xl text-slate-600 flex items-center justify-center gap-1.5">
+      <!-- ================= 2. MERCHANTS ================= -->
+      <section id="page-merchants" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 id="merchFormHeading" class="text-sm font-extrabold text-blue-900 mb-3 flex items-center gap-1.5">
             <svg class="w-4 h-4">
               <use href="#ico-users"></use>
             </svg>
-            التجار وإضافة عميل
-          </button>
-        </div>
+            تاجر / محل
+          </h2>
+          <form onsubmit="submitMerchant(event)" class="space-y-2.5">
+            <input type="hidden" id="editingMerchId" value="">
+            <input type="text" id="merchNameInput" placeholder="اسم المحل أو التاجر *" required
+              class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
+            <input type="text" id="merchAreaInput" placeholder="المنطقة / القرية"
+              class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
+            <input type="tel" id="merchPhoneInput" placeholder="رقم الهاتف / واتساب"
+              class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
+            <textarea id="merchNotesInput" rows="2" placeholder="ملاحظات المحل أو التاجر..."
+              class="w-full p-2.5 border border-slate-300 rounded-xl text-sm"></textarea>
 
-        <!-- SUB-TAB A: WEEKLY SCHEDULE & DAILY ROUTE -->
-        <div id="merchSub-route" class="space-y-3">
-          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex justify-between items-center">
-              <div>
-                <h2 class="text-sm font-extrabold text-blue-950 flex items-center gap-1.5">
-                  <svg class="w-4 h-4 text-blue-700">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">الزيارة القادمة</label>
+              <input type="date" id="merchNextVisitInput"
+                class="w-full p-2 border border-slate-300 rounded-xl text-xs bg-slate-50">
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex gap-1.5">
+                <button type="button" id="gpsBtn" onclick="getGPSLocation()"
+                  class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+                  <svg class="w-4 h-4">
                     <use href="#ico-gps"></use>
                   </svg>
-                  جدولة الأسبوع وخط السير
-                </h2>
-                <p id="routeTodayHeader" class="text-[11px] text-slate-500 mt-0.5"></p>
+                  GPS
+                </button>
+                <button type="button" onclick="openInputMap()"
+                  class="bg-indigo-600 text-white py-2 px-3 rounded-xl text-xs font-bold">خرائط جوجل</button>
+                <button type="button" onclick="document.getElementById('merchLocInput').value=''"
+                  class="bg-slate-200 text-slate-700 py-2 px-2.5 rounded-xl text-xs font-bold">مسح</button>
               </div>
-              <button type="button" onclick="jumpToTodayRoute()"
-                class="bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">خط سير اليوم</button>
+              <input type="text" id="merchLocInput" oninput="autoNormalizeLocationInput()"
+                placeholder="الصق رابط أو إحداثيات من خرائط جوجل (مثال: 30.296, 31.742)"
+                class="w-full p-2 border border-slate-300 rounded-xl bg-white text-xs">
+              <p id="gpsMsg" class="text-[11px] text-slate-500">لو إذن الموقع مقفول: افتح خرائط جوجل -> اضغط مطولاً على
+                المكان -> انسخ الإحداثيات أو الرابط والصقه هنا.</p>
             </div>
 
-            <!-- 7 Days Pills -->
-            <div id="routeDayPills" class="flex gap-1.5 overflow-x-auto pill-scroll pb-1"></div>
-          </div>
-
-          <!-- Selected Day Route List -->
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex justify-between items-center border-b pb-2">
-              <h3 id="routeSelectedDayTitle" class="text-sm font-extrabold text-slate-900"></h3>
-              <span id="routeDayCountBadge"
-                class="text-xs bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full font-bold">0 عميل</span>
+            <div class="flex gap-2 pt-1">
+              <button type="submit" id="saveMerchBtn"
+                class="flex-1 bg-blue-700 hover:bg-blue-800 text-white py-2.5 rounded-xl font-bold text-sm">حفظ</button>
+              <button type="button" id="cancelMerchBtn" onclick="resetMerchantForm()"
+                class="hidden bg-slate-400 text-white px-4 py-2.5 rounded-xl font-bold text-sm">إلغاء</button>
             </div>
-            <div id="routeDayList" class="space-y-2.5"></div>
-          </div>
+          </form>
         </div>
 
-        <!-- SUB-TAB B: MERCHANTS FORM & DIRECTORY -->
-        <div id="merchSub-list" class="hidden space-y-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <h2 id="merchFormHeading" class="text-sm font-extrabold text-blue-900 mb-3 flex items-center gap-1.5">
-              <svg class="w-4 h-4">
-                <use href="#ico-users"></use>
-              </svg>
-              تاجر / محل
-            </h2>
-            <form onsubmit="submitMerchant(event)" class="space-y-2.5">
-              <input type="hidden" id="editingMerchId" value="">
-              <input type="text" id="merchNameInput" placeholder="اسم المحل أو التاجر *" required
-                class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
-              <input type="text" id="merchAreaInput" placeholder="المنطقة / القرية"
-                class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
-              <input type="tel" id="merchPhoneInput" placeholder="رقم الهاتف / واتساب"
-                class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
-              <textarea id="merchNotesInput" rows="2" placeholder="ملاحظات المحل أو التاجر..."
-                class="w-full p-2.5 border border-slate-300 rounded-xl text-sm"></textarea>
-
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">يوم الزيارة الأسبوعي</label>
-                  <select id="merchVisitDayInput" onchange="handleVisitDayChange()"
-                    class="w-full p-2 border border-slate-300 rounded-xl text-xs bg-slate-50 font-bold">
-                    <option value="">غير محدد</option>
-                    <option value="السبت">السبت</option>
-                    <option value="الأحد">الأحد</option>
-                    <option value="الإثنين">الإثنين</option>
-                    <option value="الثلاثاء">الثلاثاء</option>
-                    <option value="الأربعاء">الأربعاء</option>
-                    <option value="الخميس">الخميس</option>
-                    <option value="الجمعة">الجمعة</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">ترتيب خط السير</label>
-                  <input type="number" min="1" step="1" id="merchRouteOrderInput" placeholder="مثال: 1"
-                    class="w-full p-2 border border-slate-300 rounded-xl text-xs bg-slate-50">
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">تاريخ الزيارة القادمة</label>
-                <input type="date" id="merchNextVisitInput"
-                  class="w-full p-2 border border-slate-300 rounded-xl text-xs bg-slate-50">
-              </div>
-
-              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
-                <div class="flex gap-1.5">
-                  <button type="button" id="gpsBtn" onclick="getGPSLocation()"
-                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
-                    <svg class="w-4 h-4">
-                      <use href="#ico-gps"></use>
-                    </svg>
-                    GPS
-                  </button>
-                  <button type="button" onclick="openInputMap()"
-                    class="bg-indigo-600 text-white py-2 px-3 rounded-xl text-xs font-bold">خرائط جوجل</button>
-                  <button type="button" onclick="document.getElementById('merchLocInput').value=''"
-                    class="bg-slate-200 text-slate-700 py-2 px-2.5 rounded-xl text-xs font-bold">مسح</button>
-                </div>
-                <input type="text" id="merchLocInput" oninput="autoNormalizeLocationInput()"
-                  placeholder="الصق رابط أو إحداثيات من خرائط جوجل (مثال: 30.296, 31.742)"
-                  class="w-full p-2 border border-slate-300 rounded-xl bg-white text-xs">
-                <p id="gpsMsg" class="text-[11px] text-slate-500">لو إذن الموقع مقفول: افتح خرائط جوجل -> اضغط مطولاً على
-                  المكان -> انسخ الإحداثيات أو الرابط والصقه هنا.</p>
-              </div>
-
-              <div class="flex gap-2 pt-1">
-                <button type="submit" id="saveMerchBtn"
-                  class="flex-1 bg-blue-700 hover:bg-blue-800 text-white py-2.5 rounded-xl font-bold text-sm">حفظ</button>
-                <button type="button" id="cancelMerchBtn" onclick="resetMerchantForm()"
-                  class="hidden bg-slate-400 text-white px-4 py-2.5 rounded-xl font-bold text-sm">إلغاء</button>
-              </div>
-            </form>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="merchSearchInput" oninput="renderMerchants()" placeholder="بحث بالاسم أو المنطقة..."
+              class="flex-1 p-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50">
+            <select id="merchFilterCredit" onchange="renderMerchants()"
+              class="p-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
+              <option value="all">الكل</option>
+              <option value="credit">عليهم آجل</option>
+            </select>
           </div>
-
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex gap-2 mb-3">
-              <input type="text" id="merchSearchInput" oninput="renderMerchants()" placeholder="بحث بالاسم أو المنطقة..."
-                class="flex-1 p-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50">
-              <select id="merchFilterCredit" onchange="renderMerchants()"
-                class="p-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
-                <option value="all">الكل</option>
-                <option value="credit">عليهم آجل</option>
-              </select>
-            </div>
-            <div id="merchList" class="space-y-2.5"></div>
-          </div>
+          <div id="merchList" class="space-y-2.5"></div>
         </div>
       </section>
 
@@ -1147,7 +1066,6 @@
     const FIREBASE_DB_URL = 'https://samih-a143f-default-rtdb.firebaseio.com';
 
     const SESSION_KEY = 'dist_v12_session';
-    const WEEKDAYS_ORDERED = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
     const INITIAL_PRODUCTS = [
       { id: 'p1', name: 'تشوكو ميكس - فراولة', category: 'تشوكو ميكس', barcode: '', defaultUnit: 'carton', upc: 6, stockBoxes: 0, minAlertCartons: 2, costCarton: 250, sellCarton: 0 },
       { id: 'p2', name: 'تشوكو ميكس - شيكولاتة', category: 'تشوكو ميكس', barcode: '', defaultUnit: 'carton', upc: 6, stockBoxes: 0, minAlertCartons: 2, costCarton: 250, sellCarton: 0 },
@@ -1173,12 +1091,9 @@
     let currentUsername = '';
     let activePageName = 'invoices';
     let activeWareSubTab = 'icons';
-    let activeMerchSubTab = 'route';
-    let selectedRouteDay = getTodayArabicDay();
     let selectedWareCategory = 'all';
     let syncTimer = null;
     let isDirtySaving = false;
-    let notifiedVisitsTodayKey = '';
 
     let camStream = null;
     let camLoopId = null;
@@ -1200,37 +1115,6 @@
     let currentModalPur = null;
     let manualPaid = false;
     let manualPurPaid = false;
-
-    function getArabicDayNameFromDate(d) {
-      const map = {
-        0: 'الأحد',
-        1: 'الإثنين',
-        2: 'الثلاثاء',
-        3: 'الأربعاء',
-        4: 'الخميس',
-        5: 'الجمعة',
-        6: 'السبت'
-      };
-      return map[d.getDay()] || 'السبت';
-    }
-
-    function getTodayArabicDay() {
-      return getArabicDayNameFromDate(new Date());
-    }
-
-    function getNextDateForWeekday(weekdayName, fromISO = todayISO(), minDaysAhead = 0) {
-      const targetIdx = WEEKDAYS_ORDERED.indexOf(weekdayName);
-      if (targetIdx === -1) return plusDaysISO(fromISO, 7);
-      const baseDate = new Date(fromISO + 'T12:00:00');
-      for (let offset = minDaysAhead; offset <= 14; offset++) {
-        const candidate = new Date(baseDate);
-        candidate.setDate(candidate.getDate() + offset);
-        if (getArabicDayNameFromDate(candidate) === weekdayName) {
-          return candidate.toISOString().slice(0, 10);
-        }
-      }
-      return plusDaysISO(fromISO, 7);
-    }
 
     function sanitizeUsername(u) {
       return u.trim().toLowerCase().replace(/[^a-z0-9_\u0600-\u06FF-]/g, '_');
@@ -1288,18 +1172,10 @@
     function normalizeStateObject(raw) {
       const src = raw && typeof raw === 'object' ? raw : {};
       const parsedBal = parseFloat(src.balance);
-      const merchants = Array.isArray(src.merchants)
-        ? src.merchants.map((m, idx) => ({
-            ...m,
-            visitDay: m.visitDay || (m.nextVisit ? getArabicDayNameFromDate(new Date(m.nextVisit + 'T12:00:00')) : ''),
-            routeOrder: m.routeOrder !== undefined && m.routeOrder !== '' ? Number(m.routeOrder) : (idx + 1),
-            lastVisitedDate: m.lastVisitedDate || ''
-          }))
-        : [];
       return {
         balance: isNaN(parsedBal) ? 0 : Number(parsedBal.toFixed(2)),
         products: Array.isArray(src.products) && src.products.length ? src.products : JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
-        merchants,
+        merchants: Array.isArray(src.merchants) ? src.merchants : [],
         invoices: Array.isArray(src.invoices) ? src.invoices : [],
         purchases: Array.isArray(src.purchases) ? src.purchases : [],
         expenses: Array.isArray(src.expenses) ? src.expenses : [],
@@ -1476,9 +1352,7 @@
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('userSyncBar').textContent = `${currentUsername} • جاهز`;
-      selectedRouteDay = getTodayArabicDay();
-      document.getElementById('merchVisitDayInput').value = selectedRouteDay;
-      document.getElementById('merchNextVisitInput').value = getNextDateForWeekday(selectedRouteDay, todayISO(), 0);
+      document.getElementById('merchNextVisitInput').value = plusDaysISO(todayISO(), 7);
       openPage('invoices');
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = setInterval(() => pullCloudState(true), 8000);
@@ -1545,22 +1419,6 @@
       refreshActiveView();
     }
 
-    function setMerchSubTab(tab) {
-      activeMerchSubTab = tab;
-      ['route', 'list'].forEach(t => {
-        const sub = document.getElementById('merchSub-' + t);
-        const btn = document.getElementById('merchTabBtn-' + t);
-        if (sub) sub.classList.toggle('hidden', t !== tab);
-        if (btn) {
-          btn.className = t === tab
-            ? 'py-2.5 rounded-xl bg-blue-700 text-white flex items-center justify-center gap-1.5 shadow-sm'
-            : 'py-2.5 rounded-xl text-slate-600 flex items-center justify-center gap-1.5';
-        }
-      });
-      if (tab === 'route') renderRouteSchedule();
-      if (tab === 'list') renderMerchants();
-    }
-
     function setWareSubTab(tab) {
       activeWareSubTab = tab;
       ['icons', 'purchase', 'manage'].forEach(t => {
@@ -1588,7 +1446,7 @@
         renderDraftItems();
         renderInvHistory();
       } else if (activePageName === 'merchants') {
-        setMerchSubTab(activeMerchSubTab);
+        renderMerchants();
       } else if (activePageName === 'warehouse') {
         setWareSubTab(activeWareSubTab);
       } else if (activePageName === 'finance') {
@@ -1596,51 +1454,10 @@
       }
     }
 
-    // ================= WEEKLY SCHEDULE & VISIT NOTIFICATIONS =================
-    function getDueAndTodayMerchants() {
-      const today = todayISO();
-      const todayDay = getTodayArabicDay();
-      return state.merchants.filter(m => {
-        const isDueByDate = m.nextVisit && m.nextVisit <= today;
-        const isScheduledToday = m.visitDay && m.visitDay === todayDay && m.lastVisitedDate !== today;
-        return isDueByDate || isScheduledToday;
-      });
-    }
-
-    function triggerBrowserNotificationIfAllowed(dueMerchants) {
-      const todayKey = `${todayISO()}_${dueMerchants.map(m => m.id).join(',')}`;
-      if (!dueMerchants.length || notifiedVisitsTodayKey === todayKey) return;
-      notifiedVisitsTodayKey = todayKey;
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          const names = dueMerchants.slice(0, 4).map(m => m.name).join('، ');
-          new Notification('مواعيد زيارات العملاء اليوم', {
-            body: `لديك ${dueMerchants.length} زيارة مستحقة: ${names}`,
-            tag: 'weekly-visits-' + todayISO()
-          });
-        } catch (e) { }
-      }
-    }
-
-    async function enableBrowserVisitNotifications() {
-      if (!('Notification' in window)) {
-        return alert('متصفحك لا يدعم الإشعارات الخارجية؛ ستصلك التنبيهات داخل التطبيق مباشرة.');
-      }
-      const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-        notifiedVisitsTodayKey = '';
-        triggerBrowserNotificationIfAllowed(getDueAndTodayMerchants());
-        alert('تم تفعيل إشعارات مواعيد الزيارة الأسبوعية بنجاح.');
-      } else {
-        alert('لم يتم منح إذن الإشعارات؛ ستظل التنبيهات ظاهرة داخل التطبيق.');
-      }
-    }
-
+    // ================= REMINDERS =================
     function renderDueReminders() {
       const today = todayISO();
-      const todayDay = getTodayArabicDay();
-      const due = getDueAndTodayMerchants();
+      const due = state.merchants.filter(m => m.nextVisit && m.nextVisit <= today);
       const box = document.getElementById('dueBox');
       const list = document.getElementById('dueList');
       if (!due.length) {
@@ -1648,161 +1465,21 @@
         return;
       }
       box.classList.remove('hidden');
-      triggerBrowserNotificationIfAllowed(due);
-
-      list.innerHTML = due.slice(0, 5).map(m => {
-        const dayTag = m.visitDay ? `يوم ${m.visitDay}` : (m.nextVisit || '');
-        const isTodayDay = m.visitDay === todayDay;
-        return `
-          <div class="flex justify-between items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-amber-200">
-            <span class="leading-snug">
-              <strong>${m.name}</strong> ${m.area ? '(' + m.area + ')' : ''}
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 mr-1">${dayTag}${isTodayDay ? ' • اليوم' : ''}</span>
-            </span>
-            <button type="button" onclick="markMerchantVisited('${m.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold shrink-0">تمت الزيارة</button>
-          </div>
-        `;
-      }).join('');
+      list.innerHTML = due.slice(0, 4).map(m => `
+        <div class="flex justify-between items-center bg-white px-2.5 py-1.5 rounded-xl border border-amber-200">
+          <span><strong>${m.name}</strong> ${m.area ? '(' + m.area + ')' : ''} • ${m.nextVisit}</span>
+          <button type="button" onclick="bumpVisit('${m.id}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded-lg text-[10px] font-bold">+7 أيام</button>
+        </div>
+      `).join('');
     }
 
-    async function markMerchantVisited(id) {
+    async function bumpVisit(id) {
       const i = state.merchants.findIndex(x => String(x.id) === String(id));
       if (i === -1) return;
-      const m = state.merchants[i];
-      const today = todayISO();
-      m.lastVisitedDate = today;
-      m.nextVisit = m.visitDay ? getNextDateForWeekday(m.visitDay, today, 1) : plusDaysISO(today, 7);
+      state.merchants[i].nextVisit = plusDaysISO(todayISO(), 7);
       await pushCloudState();
       renderDueReminders();
-      if (activePageName === 'merchants') {
-        renderRouteSchedule();
-        renderMerchants();
-      }
-    }
-
-    function handleVisitDayChange() {
-      const day = document.getElementById('merchVisitDayInput').value;
-      if (day) {
-        document.getElementById('merchNextVisitInput').value = getNextDateForWeekday(day, todayISO(), 0);
-      }
-    }
-
-    function jumpToTodayRoute() {
-      selectedRouteDay = getTodayArabicDay();
-      setMerchSubTab('route');
-    }
-
-    function selectRouteDay(day) {
-      selectedRouteDay = day;
-      renderRouteSchedule();
-    }
-
-    async function moveMerchantInRoute(id, dir) {
-      const dayMerchants = state.merchants
-        .filter(m => m.visitDay === selectedRouteDay)
-        .sort((a, b) => (Number(a.routeOrder) || 999) - (Number(b.routeOrder) || 999) || (a.name || '').localeCompare(b.name || '', 'ar'));
-
-      dayMerchants.forEach((m, idx) => {
-        m.routeOrder = idx + 1;
-      });
-
-      const pos = dayMerchants.findIndex(m => String(m.id) === String(id));
-      const targetPos = pos + dir;
-      if (pos === -1 || targetPos < 0 || targetPos >= dayMerchants.length) return;
-
-      const tempOrder = dayMerchants[pos].routeOrder;
-      dayMerchants[pos].routeOrder = dayMerchants[targetPos].routeOrder;
-      dayMerchants[targetPos].routeOrder = tempOrder;
-
-      await pushCloudState();
-      renderRouteSchedule();
-    }
-
-    function renderRouteSchedule() {
-      const today = todayISO();
-      const todayDay = getTodayArabicDay();
-      const todayHeader = document.getElementById('routeTodayHeader');
-      if (todayHeader) {
-        todayHeader.textContent = `اليوم: ${todayDay} (${today}) • اختر أي يوم لعرض خط السير والعملاء`;
-      }
-
-      const pillsBox = document.getElementById('routeDayPills');
-      if (pillsBox) {
-        pillsBox.innerHTML = WEEKDAYS_ORDERED.map(day => {
-          const count = state.merchants.filter(m => m.visitDay === day).length;
-          const isSelected = selectedRouteDay === day;
-          const isToday = day === todayDay;
-          return `
-            <button type="button" onclick="selectRouteDay('${day}')" class="px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border flex items-center gap-1.5 ${isSelected ? 'bg-blue-700 text-white border-blue-700 shadow-sm' : (isToday ? 'bg-amber-50 text-amber-950 border-amber-300' : 'bg-slate-50 text-slate-700 border-slate-200')}">
-              <span>${day}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-blue-900 text-white' : 'bg-white text-slate-700 border'}">${count}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      const titleEl = document.getElementById('routeSelectedDayTitle');
-      const countBadge = document.getElementById('routeDayCountBadge');
-      const listBox = document.getElementById('routeDayList');
-
-      const dayList = state.merchants
-        .filter(m => m.visitDay === selectedRouteDay)
-        .sort((a, b) => (Number(a.routeOrder) || 999) - (Number(b.routeOrder) || 999) || (a.name || '').localeCompare(b.name || '', 'ar'));
-
-      if (titleEl) {
-        titleEl.textContent = `خط سير يوم ${selectedRouteDay}${selectedRouteDay === todayDay ? ' (اليوم)' : ''}`;
-      }
-      if (countBadge) {
-        countBadge.textContent = `${dayList.length} عميل`;
-      }
-      if (!listBox) return;
-
-      if (!dayList.length) {
-        listBox.innerHTML = `
-          <div class="text-center text-xs text-slate-400 py-5 border border-dashed rounded-xl space-y-2">
-            <p>لا يوجد عملاء مجدولون في يوم ${selectedRouteDay}</p>
-            <button type="button" onclick="setMerchSubTab('list');document.getElementById('merchVisitDayInput').value='${selectedRouteDay}';handleVisitDayChange();" class="bg-blue-700 text-white px-3 py-1.5 rounded-xl font-bold">+ إضافة عميل ليوم ${selectedRouteDay}</button>
-          </div>
-        `;
-        return;
-      }
-
-      listBox.innerHTML = dayList.map((m, idx) => {
-        const credit = state.invoices
-          .filter(inv => String(inv.merchId) === String(m.id))
-          .reduce((s, x) => s + (parseFloat(x.remaining) || 0), 0);
-        const visitedToday = m.lastVisitedDate === today;
-
-        return `
-          <div class="bg-slate-50 p-3 rounded-xl border ${visitedToday ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} space-y-2">
-            <div class="flex justify-between items-start gap-2">
-              <div class="flex items-start gap-2">
-                <span class="w-6 h-6 rounded-lg bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                <div>
-                  <p class="font-extrabold text-sm text-slate-900">${m.name}</p>
-                  <p class="text-[11px] text-slate-600">${m.area || 'بدون منطقة'} ${m.phone ? '• ' + m.phone : ''}</p>
-                  <p class="text-[11px] mt-0.5 font-bold ${visitedToday ? 'text-emerald-700' : 'text-blue-800'}">
-                    ${visitedToday ? '✓ تمت الزيارة اليوم • القادمة: ' + (m.nextVisit || '-') : 'الزيارة القادمة: ' + (m.nextVisit || '-')}
-                  </p>
-                  <p class="text-[11px] text-slate-600">آجل: <strong class="text-rose-700">${credit.toFixed(2)} ج.م</strong></p>
-                </div>
-              </div>
-              <div class="flex flex-col gap-1">
-                <button type="button" onclick="moveMerchantInRoute('${m.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-white border text-xs font-bold disabled:opacity-30">▲</button>
-                <button type="button" onclick="moveMerchantInRoute('${m.id}', 1)" ${idx === dayList.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-white border text-xs font-bold disabled:opacity-30">▼</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="markMerchantVisited('${m.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-[11px] font-bold">تمت الزيارة</button>
-              <button type="button" onclick="openMerchantProfile('${m.id}')" class="bg-indigo-700 hover:bg-indigo-800 text-white py-1.5 rounded-xl text-[11px] font-bold">ملف / تحصيل</button>
-              ${m.loc
-                ? `<a href="${m.loc}" target="_blank" rel="noopener" class="bg-blue-600 text-white py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1"><svg class="w-3.5 h-3.5"><use href="#ico-gps"></use></svg>الموقع</a>`
-                : `<button type="button" onclick="openPage('invoices');document.getElementById('invMerchantSelect').value='${m.id}';" class="bg-slate-700 text-white py-1.5 rounded-xl text-[11px] font-bold">+ فاتورة</button>`
-              }
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderMerchants();
     }
 
     // ================= MERCHANTS, PROFILE, CREDIT COLLECTION & LOCATION =================
@@ -1877,26 +1554,19 @@
       const area = document.getElementById('merchAreaInput').value.trim();
       const phone = document.getElementById('merchPhoneInput').value.trim();
       const notes = document.getElementById('merchNotesInput').value.trim();
-      const visitDay = document.getElementById('merchVisitDayInput').value || '';
-      const rawOrder = parseInt(document.getElementById('merchRouteOrderInput').value, 10);
-      const nextVisit = document.getElementById('merchNextVisitInput').value || (visitDay ? getNextDateForWeekday(visitDay, todayISO(), 0) : plusDaysISO(todayISO(), 7));
+      const nextVisit = document.getElementById('merchNextVisitInput').value || plusDaysISO(todayISO(), 7);
       const loc = formatMapLink(document.getElementById('merchLocInput').value);
       if (!name) return;
 
-      const dayCount = state.merchants.filter(m => m.visitDay === visitDay && String(m.id) !== String(editId)).length;
-      const routeOrder = !isNaN(rawOrder) && rawOrder > 0 ? rawOrder : (dayCount + 1);
-
       if (editId) {
         const i = state.merchants.findIndex(x => String(x.id) === String(editId));
-        if (i !== -1) state.merchants[i] = { ...state.merchants[i], name, area, phone, notes, visitDay, routeOrder, nextVisit, loc };
+        if (i !== -1) state.merchants[i] = { ...state.merchants[i], name, area, phone, notes, nextVisit, loc };
       } else {
-        state.merchants.unshift({ id: 'm_' + Date.now(), name, area, phone, notes, visitDay, routeOrder, nextVisit, loc, lastVisitedDate: '' });
+        state.merchants.unshift({ id: 'm_' + Date.now(), name, area, phone, notes, nextVisit, loc });
       }
-      if (visitDay) selectedRouteDay = visitDay;
       await pushCloudState();
       resetMerchantForm();
       renderMerchants();
-      renderRouteSchedule();
       fillMerchantSelect();
       renderDueReminders();
     }
@@ -1904,14 +1574,11 @@
     function startEditMerchant(id) {
       const m = state.merchants.find(x => String(x.id) === String(id));
       if (!m) return;
-      setMerchSubTab('list');
       document.getElementById('editingMerchId').value = m.id;
       document.getElementById('merchNameInput').value = m.name || '';
       document.getElementById('merchAreaInput').value = m.area || '';
       document.getElementById('merchPhoneInput').value = m.phone || '';
       document.getElementById('merchNotesInput').value = m.notes || '';
-      document.getElementById('merchVisitDayInput').value = m.visitDay || '';
-      document.getElementById('merchRouteOrderInput').value = m.routeOrder || '';
       document.getElementById('merchNextVisitInput').value = m.nextVisit || plusDaysISO(todayISO(), 7);
       document.getElementById('merchLocInput').value = m.loc || '';
       document.getElementById('merchFormHeading').textContent = 'تعديل تاجر';
@@ -1925,22 +1592,18 @@
       state.merchants = state.merchants.filter(x => String(x.id) !== String(id));
       await pushCloudState();
       renderMerchants();
-      renderRouteSchedule();
       fillMerchantSelect();
       renderDueReminders();
     }
 
     function resetMerchantForm() {
-      const defDay = getTodayArabicDay();
       document.getElementById('editingMerchId').value = '';
       document.getElementById('merchNameInput').value = '';
       document.getElementById('merchAreaInput').value = '';
       document.getElementById('merchPhoneInput').value = '';
       document.getElementById('merchNotesInput').value = '';
-      document.getElementById('merchVisitDayInput').value = defDay;
-      document.getElementById('merchRouteOrderInput').value = '';
       document.getElementById('merchLocInput').value = '';
-      document.getElementById('merchNextVisitInput').value = getNextDateForWeekday(defDay, todayISO(), 0);
+      document.getElementById('merchNextVisitInput').value = plusDaysISO(todayISO(), 7);
       document.getElementById('merchFormHeading').textContent = 'تاجر / محل';
       document.getElementById('saveMerchBtn').textContent = 'حفظ';
       document.getElementById('cancelMerchBtn').classList.add('hidden');
@@ -1954,6 +1617,7 @@
       let toCollect = parseFloat(amount);
       if (isNaN(toCollect) || toCollect <= 0) return alert('أدخل مبلغ تحصيل صحيح.');
 
+      // نوزع التحصيل على الفواتير الآجلة للتاجر من الأقدم للأحدث
       const creditInvs = state.invoices
         .filter(inv => String(inv.merchId) === String(merchId) && (parseFloat(inv.remaining) || 0) > 0)
         .reverse();
@@ -1976,7 +1640,6 @@
       logLedger('sale', `تحصيل آجل من ${m.name}`, toCollect, todayISO());
       await pushCloudState();
       renderMerchants();
-      renderRouteSchedule();
       if (activePageName === 'invoices') renderInvHistory();
       if (activePageName === 'finance') renderFinance();
       openMerchantProfile(merchId);
@@ -1992,7 +1655,7 @@
       const totalCredit = Number(custInvs.reduce((s, x) => s + (parseFloat(x.remaining) || 0), 0).toFixed(2));
 
       document.getElementById('mpTitle').textContent = m.name;
-      document.getElementById('mpSub').textContent = `${m.area || ''} ${m.visitDay ? '• يوم ' + m.visitDay : ''} ${m.phone ? '• ' + m.phone : ''}`;
+      document.getElementById('mpSub').textContent = `${m.area || ''} ${m.phone ? '• ' + m.phone : ''} • (${custInvs.length})`;
 
       const notesBox = document.getElementById('mpNotesBox');
       if (m.notes) {
@@ -2069,7 +1732,6 @@
       const list = state.merchants.filter(m => {
         const matchText = (m.name || '').toLowerCase().includes(q) ||
           (m.area || '').toLowerCase().includes(q) ||
-          (m.visitDay || '').toLowerCase().includes(q) ||
           (m.notes || '').toLowerCase().includes(q);
         if (!matchText) return false;
         if (creditOnly) {
@@ -2094,9 +1756,7 @@
                 ${m.area ? `<p class="text-xs text-slate-600">${m.area}</p>` : ''}
                 ${m.phone ? `<p class="text-xs text-slate-500">${m.phone}</p>` : ''}
                 ${m.notes ? `<p class="text-xs bg-amber-50 text-amber-950 border border-amber-200 rounded-lg p-2 mt-1.5 flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-note"></use></svg><span>${m.notes}</span></p>` : ''}
-                <p class="text-[11px] mt-1 font-bold ${m.nextVisit && m.nextVisit <= today ? 'text-amber-700' : 'text-blue-800'}">
-                  ${m.visitDay ? `يوم ${m.visitDay} (#${m.routeOrder || '-'}) • ` : ''}الزيارة: ${m.nextVisit || '-'}
-                </p>
+                <p class="text-[11px] mt-1 font-bold ${m.nextVisit && m.nextVisit <= today ? 'text-amber-700' : 'text-blue-800'}">الزيارة: ${m.nextVisit || '-'}</p>
                 <p class="text-[11px] text-slate-600 mt-0.5">فواتير: <strong>${count}</strong> • آجل: <strong class="text-rose-700">${credit.toFixed(2)} ج.م</strong></p>
               </div>
               <div class="flex flex-col gap-1">
@@ -2339,6 +1999,7 @@
     }
 
     function renderWarehouse() {
+      // Calculate overall inventory stats
       let totalCartons = 0;
       let totalCostVal = 0;
       let totalSellVal = 0;
@@ -2358,12 +2019,13 @@
       document.getElementById('wareStatCostVal').textContent = `${totalCostVal.toFixed(0)} ج.م`;
       document.getElementById('wareStatSellVal').textContent = `${totalSellVal.toFixed(0)} ج.م`;
 
+      // Render category filter pills
       const pillsBox = document.getElementById('wareBrandPills');
       if (pillsBox) {
         pillsBox.innerHTML = Array.from(categoriesSet).map(cat => {
           const active = selectedWareCategory === cat;
           const label = cat === 'all' ? `الكل (${state.products.length})` : cat;
-          return `<button type="button" onclick="setWareCategoryFilter('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${active ? 'bg-blue-700 text-white border-blue-700' : 'bg-slate-100 text-slate-700 border-slate-200'}">${label}</button>`;
+          return `<button type="button" onclick="setWareCategoryFilter('${cat.replace(/'/g, "\'")}')" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${active ? 'bg-blue-700 text-white border-blue-700' : 'bg-slate-100 text-slate-700 border-slate-200'}">${label}</button>`;
         }).join('');
       }
 
@@ -2419,7 +2081,7 @@
       }).join('');
     }
 
-    // ================= PURCHASE INVOICES =================
+    // ================= PURCHASE INVOICES (فواتير المشتريات وتوريد المخزن) =================
     function renderPurPicker() {
       const q = (document.getElementById('purSearchInput')?.value || '').trim().toLowerCase();
       const list = state.products.filter(p =>
@@ -2584,10 +2246,13 @@
         if (idx !== -1) {
           const old = state.purchases[idx];
           const oldPaid = parseFloat(old.paid) || 0;
+          // عكس الكمية والخصم القديم
           applyStockDelta(old.items || [], -1);
           setBalance(getBalance() + oldPaid);
+          // تطبيق الكمية والخصم الجديد
           applyStockDelta(items, +1);
           setBalance(getBalance() - paid);
+          // تحديث سعر الشراء في كارت الصنف إذا تغير
           items.forEach(it => {
             const pi = state.products.findIndex(p => String(p.id) === String(it.prodId));
             if (pi !== -1 && it.unitCost > 0) {
@@ -2624,6 +2289,7 @@
         dateStr: new Date().toLocaleDateString('ar-EG') + ' ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
       };
 
+      // زيادة المخزون وتحديث تكلفة الكرتونة
       applyStockDelta(items, +1);
       items.forEach(it => {
         const pi = state.products.findIndex(p => String(p.id) === String(it.prodId));
@@ -3034,15 +2700,10 @@
 
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const iso = todayISO();
-      const mi = state.merchants.findIndex(m => String(m.id) === String(merch.id));
-      const assignedDay = mi !== -1 ? (state.merchants[mi].visitDay || getArabicDayNameFromDate(new Date(iso + 'T12:00:00'))) : '';
-      const nextVisit = assignedDay ? getNextDateForWeekday(assignedDay, iso, 1) : plusDaysISO(iso, 7);
+      const nextVisit = plusDaysISO(iso, 7);
 
-      if (mi !== -1) {
-        state.merchants[mi].lastVisitedDate = iso;
-        if (assignedDay) state.merchants[mi].visitDay = assignedDay;
-        state.merchants[mi].nextVisit = nextVisit;
-      }
+      const mi = state.merchants.findIndex(m => String(m.id) === String(merch.id));
+      if (mi !== -1) state.merchants[mi].nextVisit = nextVisit;
 
       const inv = {
         id: 'inv_' + Date.now(),
