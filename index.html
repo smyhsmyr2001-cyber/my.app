@@ -33,7 +33,6 @@
       line-height: 1.5;
     }
 
-    /* Header & Nav */
     header {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
       border-bottom: 1px solid var(--border);
@@ -57,45 +56,6 @@
     .brand small {
       color: #a7f3d0;
       font-size: 0.8rem;
-    }
-
-    .brand-sub-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .distributor-tag {
-      background: rgba(167, 243, 208, 0.16);
-      color: #a7f3d0;
-      border: 1px solid rgba(167, 243, 208, 0.35);
-      padding: 1px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .viva-pill {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
-      background: #fff7ed;
-      border: 1px solid #fdba74;
-      color: #ea580c;
-      padding: 2px 10px;
-      border-radius: 8px;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .viva-word {
-      font-size: 0.82rem;
-      letter-spacing: 0.4px;
-      line-height: 1.05;
     }
 
     .nav-tabs {
@@ -140,7 +100,6 @@
       display: block;
     }
 
-    /* Cards & Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -261,81 +220,6 @@
       border-color: rgba(239, 68, 68, 0.4);
     }
 
-    /* Weekly Visits Schedule */
-    .weekly-schedule-box {
-      background: #080d1a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .weekly-schedule-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .weekly-schedule-header h3 {
-      margin: 0;
-      font-size: 0.98rem;
-      color: var(--primary);
-    }
-
-    .weekly-visits-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-    }
-
-    .weekly-visit-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .weekly-visit-card.is-today {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
-    }
-
-    .visit-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .visit-day-badge {
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-
-    .visit-today-badge {
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    /* Days Bar & Zones */
     .days-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -439,7 +323,6 @@
       gap: 4px;
     }
 
-    /* Tables */
     .table-wrap {
       overflow-x: auto;
     }
@@ -486,7 +369,6 @@
       border-radius: 10px;
     }
 
-    /* Print Receipt */
     @media print {
       body * {
         visibility: hidden;
@@ -513,16 +395,7 @@
   <header>
     <div class="brand">
       <h1>البركة لتوزيع المواد الغذائية</h1>
-      <div class="brand-sub-row">
-        <span class="distributor-tag">موزع معتمد</span>
-        <span class="viva-pill" aria-label="شركة فيفا">
-          <span class="viva-word">viva</span>
-          <svg width="24" height="9" viewBox="0 0 32 12" fill="none" aria-hidden="true">
-            <path d="M3 2C6 9 26 9 29 2" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <small id="headerTodayInfo">نظام إدارة العملاء وخط السير والمخزن والفواتير</small>
-      </div>
+      <small id="headerTodayInfo">نظام إدارة العملاء وخط السير والمخزن والفواتير</small>
     </div>
     <nav class="nav-tabs">
       <button class="tab-btn active" data-tab="routesTab">خط السير والعملاء</button>
@@ -563,14 +436,6 @@
         <div class="panel-header">
           <h2>جدول الأسبوع والمناطق</h2>
           <span id="customersTotalBadge" class="badge"></span>
-        </div>
-
-        <div id="weeklyVisitsBox" class="weekly-schedule-box">
-          <div class="weekly-schedule-header">
-            <h3>جدول زيارات العملاء الأسبوعي (الـ 7 أيام القادمة)</h3>
-            <span id="weeklyVisitsBadge" class="badge">0 زيارة خلال 7 أيام</span>
-          </div>
-          <div id="weeklyVisitsList"></div>
         </div>
 
         <div id="daysBar" class="days-bar"></div>
@@ -763,14 +628,17 @@
         <div class="panel-header">
           <h2>حفظ واسترجاع نسخة احتياطية من البيانات</h2>
         </div>
-        <p class="meta">يُفضل تنزيل نسخة احتياطية كل أسبوع لحفظ بيانات العملاء والمخزن والفواتير على جهازك.</p>
+        <p class="meta">البيانات تُحفظ تلقائياً في LocalStorage داخل المتصفح. يُفضل تصدير نسخة JSON بانتظام لحفظها كملف مستقل على جهازك.</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
           <button type="button" id="btnExportBackup" class="btn-primary">⬇ تصدير نسخة احتياطية (JSON)</button>
           <label class="btn-info" style="padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600;">
             ⬆ استيراد نسخة احتياطية
             <input type="file" id="importBackupInput" accept=".json" style="display:none;" />
           </label>
+          <button type="button" id="btnInspectStorage" class="btn-warn">🔍 عرض مفاتيح التخزين ومسار الصفحة</button>
+          <button type="button" id="btnCopyStorage" class="btn-info">📋 نسخ تقرير التخزين</button>
         </div>
+        <pre id="storageInspectorBox" style="display:none; margin-top:12px; background:#080d1a; border:1px solid var(--border); padding:12px; border-radius:10px; overflow-x:auto; font-size:0.8rem; color:#cbd5e1; direction:ltr; text-align:left;"></pre>
       </div>
     </section>
   </div>
@@ -786,6 +654,13 @@
       products: "albaraka_products_v2",
       invoices: "albaraka_invoices_v2",
       expenses: "albaraka_expenses_v2"
+    };
+
+    const LEGACY_KEYS = {
+      customers: ["albaraka_customers", "customers", "clients", "baraka_clients"],
+      products: ["albaraka_products", "products", "inventory"],
+      invoices: ["albaraka_invoices", "invoices", "sales"],
+      expenses: ["albaraka_expenses", "expenses"]
     };
 
     function toISODate(d = new Date()) {
@@ -842,22 +717,82 @@
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t)}`;
     }
 
-    // قراءة وترقية أي بيانات قديمة تلقائياً مع الحفاظ على جميع الحقول
-    function loadArrayWithFallback(primaryKey, fallbackKeys) {
-      for (const k of [primaryKey, ...fallbackKeys]) {
-        const raw = localStorage.getItem(k);
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return { data: parsed, fromOld: k !== primaryKey };
-          } catch (_) { }
+    function safeParseJSON(raw) {
+      try {
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function scanAllStorageForKind(kind) {
+      const found = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const parsed = safeParseJSON(localStorage.getItem(key));
+        if (!parsed) continue;
+
+        let candidateArray = null;
+        if (Array.isArray(parsed)) {
+          candidateArray = parsed;
+        } else if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed[kind])) candidateArray = parsed[kind];
+          else if (kind === "customers" && Array.isArray(parsed.clients)) candidateArray = parsed.clients;
+          else if (kind === "products" && Array.isArray(parsed.inventory)) candidateArray = parsed.inventory;
+          else if (kind === "invoices" && Array.isArray(parsed.sales)) candidateArray = parsed.sales;
+        }
+
+        if (!Array.isArray(candidateArray) || candidateArray.length === 0) continue;
+
+        const first = candidateArray[0] || {};
+        const kl = key.toLowerCase();
+        const matchesKind =
+          kl.includes(kind.slice(0, -1)) ||
+          kl.includes(kind) ||
+          (kind === "customers" && (kl.includes("client") || kl.includes("cust") || kl.includes("route") || ("zone" in first || "visitDay" in first || "shopName" in first))) ||
+          (kind === "products" && (kl.includes("prod") || kl.includes("item") || kl.includes("stock") || ("buyPrice" in first || "sellPrice" in first || "stock" in first))) ||
+          (kind === "invoices" && (kl.includes("inv") || kl.includes("bill") || kl.includes("sale") || ("totalAmount" in first || "items" in first))) ||
+          (kind === "expenses" && (kl.includes("exp") || ("amount" in first && "title" in first && !("totalAmount" in first))));
+
+        if (matchesKind) {
+          found.push({ key, data: candidateArray });
         }
       }
-      return { data: [], fromOld: false };
+      return found;
+    }
+
+    function loadArrayWithFallback(primaryKey, fallbackKeys, kind = "") {
+      const primaryRaw = localStorage.getItem(primaryKey);
+      const primaryParsed = primaryRaw ? safeParseJSON(primaryRaw) : null;
+      if (Array.isArray(primaryParsed) && primaryParsed.length > 0) {
+        return { data: primaryParsed, fromOld: false, sourceKey: primaryKey };
+      }
+
+      for (const k of fallbackKeys) {
+        const raw = localStorage.getItem(k);
+        const parsed = raw ? safeParseJSON(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return { data: parsed, fromOld: true, sourceKey: k };
+        }
+      }
+
+      if (kind) {
+        const scanned = scanAllStorageForKind(kind);
+        if (scanned.length > 0) {
+          scanned.sort((a, b) => b.data.length - a.data.length);
+          return { data: scanned[0].data, fromOld: true, sourceKey: scanned[0].key };
+        }
+      }
+
+      if (Array.isArray(primaryParsed)) {
+        return { data: primaryParsed, fromOld: false, sourceKey: primaryKey };
+      }
+      return { data: [], fromOld: false, sourceKey: null };
     }
 
     function initData() {
-      const custRes = loadArrayWithFallback(KEYS.customers, ["albaraka_customers", "customers", "clients", "baraka_clients"]);
+      const custRes = loadArrayWithFallback(KEYS.customers, LEGACY_KEYS.customers, "customers");
       let migrated = 0;
 
       const customers = custRes.data.map((c, idx) => {
@@ -892,7 +827,8 @@
         return item;
       });
 
-      const products = loadArrayWithFallback(KEYS.products, ["albaraka_products", "products", "inventory"]).data.map((p, idx) => ({
+      const prodRes = loadArrayWithFallback(KEYS.products, LEGACY_KEYS.products, "products");
+      const products = prodRes.data.map((p, idx) => ({
         ...p,
         id: p.id || `prod_${Date.now()}_${idx}`,
         name: p.name || p.title || `صنف #${idx + 1}`,
@@ -901,18 +837,32 @@
         stock: Number(p.stock ?? p.qty ?? p.quantity ?? 0)
       }));
 
-      const invoices = loadArrayWithFallback(KEYS.invoices, ["albaraka_invoices", "invoices", "sales"]).data;
-      const expenses = loadArrayWithFallback(KEYS.expenses, ["albaraka_expenses", "expenses"]).data;
+      const invRes = loadArrayWithFallback(KEYS.invoices, LEGACY_KEYS.invoices, "invoices");
+      const expRes = loadArrayWithFallback(KEYS.expenses, LEGACY_KEYS.expenses, "expenses");
 
-      localStorage.setItem(KEYS.customers, JSON.stringify(customers));
-      localStorage.setItem(KEYS.products, JSON.stringify(products));
-      localStorage.setItem(KEYS.invoices, JSON.stringify(invoices));
-      localStorage.setItem(KEYS.expenses, JSON.stringify(expenses));
+      const invoices = invRes.data;
+      const expenses = expRes.data;
 
-      if (migrated > 0) {
-        const b = document.getElementById("migrationBanner");
-        b.style.display = "block";
-        b.textContent = `تم تحديث وضبط بيانات ${migrated} عميل من الإصدار السابق تلقائياً مع الحفاظ الكامل على جميع بياناتك.`;
+      if (customers.length > 0 || !localStorage.getItem(KEYS.customers)) {
+        localStorage.setItem(KEYS.customers, JSON.stringify(customers));
+      }
+      if (products.length > 0 || !localStorage.getItem(KEYS.products)) {
+        localStorage.setItem(KEYS.products, JSON.stringify(products));
+      }
+      if (invoices.length > 0 || !localStorage.getItem(KEYS.invoices)) {
+        localStorage.setItem(KEYS.invoices, JSON.stringify(invoices));
+      }
+      if (expenses.length > 0 || !localStorage.getItem(KEYS.expenses)) {
+        localStorage.setItem(KEYS.expenses, JSON.stringify(expenses));
+      }
+
+      const b = document.getElementById("migrationBanner");
+      if (b) {
+        const sourcesUsed = [custRes.sourceKey, prodRes.sourceKey, invRes.sourceKey, expRes.sourceKey].filter(Boolean);
+        if (migrated > 0 || sourcesUsed.length > 0) {
+          b.style.display = "block";
+          b.textContent = `تم تحميل البيانات (${customers.length} عميل، ${products.length} صنف، ${invoices.length} فاتورة، ${expenses.length} مصروف). المفاتيح المكتشفة: ${sourcesUsed.length ? sourcesUsed.join("، ") : "لا توجد بيانات مخزنة بعد في هذا المتصفح"}.`;
+        }
       }
 
       return { customers, products, invoices, expenses };
@@ -930,7 +880,6 @@
       localStorage.setItem(KEYS.expenses, JSON.stringify(state.expenses));
     }
 
-    // التنقل بين التبويبات
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -941,7 +890,6 @@
       });
     });
 
-    // ================= منطق العملاء وخط السير =================
     function rescheduleCustomerNextWeek(custId) {
       const idx = state.customers.findIndex(c => c.id === custId);
       if (idx === -1) return;
@@ -1028,55 +976,7 @@
       renderEverything();
     });
 
-    function renderWeeklyVisitsSchedule() {
-      const box = document.getElementById("weeklyVisitsList");
-      const badge = document.getElementById("weeklyVisitsBadge");
-      if (!box || !badge) return;
-
-      const todayISO = toISODate();
-      const windowEndISO = addDaysToISO(todayISO, 7);
-
-      const scheduled = state.customers
-        .filter(c => c.nextVisitDate && c.nextVisitDate >= todayISO && c.nextVisitDate <= windowEndISO)
-        .sort((a, b) => {
-          if (a.nextVisitDate !== b.nextVisitDate) {
-            return a.nextVisitDate.localeCompare(b.nextVisitDate);
-          }
-          return (a.zone || "").localeCompare(b.zone || "", "ar");
-        });
-
-      badge.textContent = `${scheduled.length} زيارة خلال 7 أيام`;
-
-      if (scheduled.length === 0) {
-        box.innerHTML = `<div class="empty">لا توجد زيارات مجدولة خلال الـ 7 أيام القادمة حالياً. أضف عميلاً أو حدد موعد زيارته ليظهر في الجدول الأسبوعي.</div>`;
-        return;
-      }
-
-      box.innerHTML = `<div class="weekly-visits-grid">` + scheduled.map(c => {
-        const isToday = c.nextVisitDate === todayISO;
-        const dayLabel = c.visitDay || getDayNameFromISO(c.nextVisitDate);
-        const mapUrl = buildMapUrl(c.mapLink);
-        return `
-          <div class="weekly-visit-card ${isToday ? "is-today" : ""}">
-            <div class="visit-top-row">
-              <span class="visit-day-badge">${escapeHtml(dayLabel)} • ${escapeHtml(c.nextVisitDate)}</span>
-              ${isToday ? `<span class="visit-today-badge">زيارة اليوم</span>` : ""}
-            </div>
-            <div><strong>${escapeHtml(c.name)}</strong></div>
-            <div class="meta">📍 المنطقة: <strong>${escapeHtml(c.zone)}</strong></div>
-            ${c.phone ? `<div class="meta">📞 ${escapeHtml(c.phone)}</div>` : ""}
-            <div class="actions-row" style="margin-top:4px;">
-              <button type="button" class="btn-primary" onclick="markVisited('${c.id}')">✔ تمت الزيارة</button>
-              <button type="button" class="btn-info" onclick="quickInvoiceForCustomer('${c.id}')">فاتورة</button>
-              ${mapUrl ? `<a class="btn-info" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">🗺 الموقع</a>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("") + `</div>`;
-    }
-
     function renderRoutesAndCustomers() {
-      renderWeeklyVisitsSchedule();
       document.getElementById("headerTodayInfo").textContent =
         `اليوم: ${getTodayWorkDay()} (${toISODate()}) — إجمالي العملاء: ${state.customers.length}`;
       document.getElementById("customersTotalBadge").textContent = `${state.customers.length} عميل مسجل`;
@@ -1194,7 +1094,6 @@
       renderRoutesAndCustomers();
     });
 
-    // ================= منطق المخزن =================
     document.getElementById("addProductForm").addEventListener("submit", e => {
       e.preventDefault();
       const name = document.getElementById("prodName").value.trim();
@@ -1267,7 +1166,6 @@
       document.getElementById("inventoryValueBadge").textContent = `قيمة البضاعة بالتكلفة: ${totalCostVal.toFixed(2)} ج.م`;
     }
 
-    // ================= منطق الفواتير =================
     function renderInvoiceFormSelectors() {
       const custSel = document.getElementById("invCustomerSelect");
       const prevCust = custSel.value;
@@ -1357,7 +1255,6 @@
         return;
       }
 
-      // خصم الكميات من المخزن
       draftInvoiceItems.forEach(item => {
         const p = state.products.find(x => x.id === item.productId);
         if (p) p.stock = Math.max(0, p.stock - item.qty);
@@ -1380,7 +1277,6 @@
       };
 
       state.invoices.unshift(invoice);
-      // ترحيل العميل للأسبوع القادم أوتوماتيك
       rescheduleCustomerNextWeek(customer.id);
 
       draftInvoiceItems = [];
@@ -1397,16 +1293,7 @@
       area.style.display = "block";
       area.innerHTML = `
       <div style="direction:rtl; font-family:Arial, sans-serif; max-width:420px; margin:auto;">
-        <div style="text-align:center; margin-bottom:8px;">
-          <h2 style="margin:0 0 4px;">البركة لتوزيع المواد الغذائية</h2>
-          <div style="font-size:14px; font-weight:700; margin-bottom:4px;">موزع معتمد</div>
-          <div style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:#fff7ed; border:1px solid #fdba74; color:#ea580c; padding:4px 14px; border-radius:10px; font-weight:800;">
-            <span style="font-size:15px; letter-spacing:0.5px; line-height:1.1;">viva</span>
-            <svg width="26" height="10" viewBox="0 0 32 12" fill="none" aria-hidden="true">
-              <path d="M3 2C6 9 26 9 29 2" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
+        <h2 style="text-align:center; margin-bottom:4px;">البركة لتوزيع المواد الغذائية</h2>
         <p style="text-align:center; margin-top:0; font-size:13px;">فاتورة مبيعات رقم: ${escapeHtml(inv.id)}</p>
         <hr/>
         <p><strong>العميل:</strong> ${escapeHtml(inv.customerName)} (${escapeHtml(inv.customerZone)})</p>
@@ -1452,7 +1339,6 @@
     `).join("");
     }
 
-    // ================= منطق المصاريف والأرباح =================
     document.getElementById("expDate").value = toISODate();
     document.getElementById("addExpenseForm").addEventListener("submit", e => {
       e.preventDefault();
@@ -1519,7 +1405,6 @@
       }
     }
 
-    // ================= النسخ الاحتياطي =================
     document.getElementById("btnExportBackup").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -1547,6 +1432,44 @@
         }
       };
       reader.readAsText(file);
+    });
+
+    function buildStorageReport() {
+      const report = {
+        origin: window.location.origin,
+        pathname: window.location.pathname,
+        href: window.location.href,
+        totalKeys: localStorage.length,
+        expectedKeys: KEYS,
+        keys: {}
+      };
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const raw = localStorage.getItem(k) || "";
+        const parsed = safeParseJSON(raw);
+        report.keys[k] = Array.isArray(parsed)
+          ? `Array(${parsed.length})`
+          : (parsed && typeof parsed === "object" ? `Object(${Object.keys(parsed).join(",")})` : `String(${raw.length} chars)`);
+      }
+      return report;
+    }
+
+    document.getElementById("btnInspectStorage").addEventListener("click", () => {
+      const box = document.getElementById("storageInspectorBox");
+      box.style.display = "block";
+      box.textContent = JSON.stringify(buildStorageReport(), null, 2);
+    });
+
+    document.getElementById("btnCopyStorage").addEventListener("click", () => {
+      const box = document.getElementById("storageInspectorBox");
+      const text = JSON.stringify(buildStorageReport(), null, 2);
+      box.style.display = "block";
+      box.textContent = text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("تم نسخ تقرير التخزين.");
+        }).catch(() => {});
+      }
     });
 
     function renderEverything() {
