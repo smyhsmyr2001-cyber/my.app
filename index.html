@@ -366,6 +366,14 @@
             </div>
           </button>
 
+          <button type="button" onclick="dailyDate = todayISO(); openTools('daily')" class="icon-btn aspect-square bg-gradient-to-br from-amber-500 to-orange-700 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">🧾</div>
+            <div>
+              <p class="text-xs font-extrabold leading-tight">التقرير اليومي</p>
+              <p class="text-[10px] text-amber-100 mt-0.5">شراء • بيع • ربح</p>
+            </div>
+          </button>
+
           <button type="button" onclick="openTools('reports')" class="icon-btn aspect-square bg-gradient-to-br from-teal-600 to-teal-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 relative">
             <span id="toolsBadge" class="hidden absolute top-2 left-2 bg-rose-500 text-white text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center"></span>
             <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">📊</div>
@@ -4044,10 +4052,10 @@
       updateToolsBadge();
     }
     function renderTools() {
-      const tabs = [['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات']];
+      const tabs = [['daily', 'يومي'], ['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات']];
       document.getElementById('toolsTabs').innerHTML = tabs.map(([k, l]) =>
         `<button type="button" onclick="openTools('${k}')" class="px-3 py-1.5 rounded-lg whitespace-nowrap ${toolsTab === k ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'}">${l}</button>`).join('');
-      const fn = { reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash }[toolsTab];
+      const fn = { daily: tDaily, reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash }[toolsTab];
       document.getElementById('toolsBody').innerHTML = fn();
     }
 
@@ -4308,6 +4316,75 @@
       await pushCloudState();
       renderMerchants();
       if (typeof renderDueReminders === 'function') renderDueReminders();
+    }
+  
+    // ================= Daily report: items sold with cost, price, profit =================
+    let dailyDate = todayISO();
+    function setDailyDate(v) { dailyDate = v || todayISO(); renderTools(); }
+    function shiftDaily(d) { const x = new Date(dailyDate + 'T12:00:00'); x.setDate(x.getDate() + d); dailyDate = localISO(x); renderTools(); }
+    function dailyData(iso) {
+      const invs = state.invoices.filter(i => i.iso === iso);
+      const map = {};
+      invs.forEach(inv => (inv.items || []).forEach(it => {
+        const q = (parseFloat(it.qty) || 0) - (parseFloat(it.retQty) || 0);
+        if (q <= 0) return;
+        const upc = parseFloat(it.upc) || 6, costC = parseFloat(it.costCarton) || 0;
+        const costU = it.unit === 'carton' ? costC : costC / upc;
+        const key = it.name + '|' + it.unit;
+        const o = map[key] || (map[key] = { name: it.name, unit: it.unit, qty: 0, cost: 0, sales: 0 });
+        o.qty += q; o.cost += costU * q; o.sales += (parseFloat(it.unitPrice) || 0) * q;
+      }));
+      const rows = Object.values(map).sort((a, b) => (b.sales - b.cost) - (a.sales - a.cost));
+      const sales = rows.reduce((s, r) => s + r.sales, 0), cost = rows.reduce((s, r) => s + r.cost, 0);
+      const netProfit = invs.reduce((s, i) => s + (parseFloat(i.profit) || 0), 0);
+      return {
+        invs, rows, sales, cost, netProfit,
+        adjust: (sales - cost) - netProfit, // خصومات الفواتير والمرتجعات
+        paid: invs.reduce((s, i) => s + (parseFloat(i.paid) || 0), 0),
+        credit: invs.reduce((s, i) => s + (parseFloat(i.remaining) || 0), 0)
+      };
+    }
+    function dailyUnit(u) { return u === 'carton' ? 'كرتونة' : 'علبة'; }
+    function tDaily() {
+      const d = dailyData(dailyDate);
+      const nav = `<div class="flex items-center gap-1.5">
+        <button type="button" onclick="shiftDaily(-1)" class="bg-slate-100 px-3 py-2 rounded-lg font-bold">▶</button>
+        <input type="date" value="${dailyDate}" onchange="setDailyDate(this.value)" class="flex-1 min-w-0 p-2 border rounded-lg font-bold text-center">
+        <button type="button" onclick="shiftDaily(1)" class="bg-slate-100 px-3 py-2 rounded-lg font-bold">◀</button>
+      </div>`;
+      if (!d.rows.length) return nav + '<p class="text-center text-slate-400 py-6">لا توجد مبيعات في هذا اليوم</p>';
+      const rows = d.rows.map(r => {
+        const pr = r.sales - r.cost;
+        return `<div class="border rounded-xl p-2.5 bg-slate-50 space-y-1">
+          <div class="flex justify-between font-extrabold"><span>${esc(r.name)}</span><span>${Number(r.qty.toFixed(2))} ${dailyUnit(r.unit)}</span></div>
+          <div class="grid grid-cols-2 gap-1 text-[11px] font-bold">
+            <span class="bg-white rounded p-1.5">سعر الشراء: ${F2(r.cost / r.qty)}</span>
+            <span class="bg-white rounded p-1.5">سعر البيع: ${F2(r.sales / r.qty)}</span>
+            <span class="bg-white rounded p-1.5">إجمالي الشراء: ${F2(r.cost)}</span>
+            <span class="bg-white rounded p-1.5">إجمالي البيع: ${F2(r.sales)}</span>
+          </div>
+          <div class="flex justify-between font-extrabold ${pr >= 0 ? 'text-emerald-700' : 'text-rose-700'}"><span>الربح</span><span>${F2(pr)} ج.م</span></div>
+        </div>`;
+      }).join('');
+      const line = (l, v, c = '') => `<div class="flex justify-between font-bold ${c}"><span>${l}</span><span>${v} ج.م</span></div>`;
+      return nav + rows + `
+        <div class="bg-slate-900 text-white rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between font-bold"><span>عدد الفواتير</span><span>${d.invs.length}</span></div>
+          ${line('إجمالي سعر الشراء', F2(d.cost))}
+          ${line('إجمالي سعر البيع', F2(d.sales))}
+          ${line('الربح قبل الخصم', F2(d.sales - d.cost), 'text-emerald-300')}
+          ${Math.abs(d.adjust) > 0.004 ? line('خصومات ومرتجعات', '-' + F2(d.adjust), 'text-rose-300') : ''}
+          <div class="border-t border-white/20 pt-1.5">${line('صافي ربح اليوم', F2(d.netProfit), 'text-emerald-300 text-sm')}</div>
+          ${line('المحصّل نقداً', F2(d.paid))}
+          ${line('آجل اليوم', F2(d.credit), 'text-amber-300')}
+        </div>
+        <button type="button" onclick="shareDaily()" class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold">مشاركة التقرير واتساب</button>`;
+    }
+    function shareDaily() {
+      const d = dailyData(dailyDate);
+      const lines = d.rows.map(r => `• ${r.name}: ${Number(r.qty.toFixed(2))} ${dailyUnit(r.unit)} | شراء ${F2(r.cost)} | بيع ${F2(r.sales)} | ربح ${F2(r.sales - r.cost)}`);
+      const txt = `التقرير اليومي ${dailyDate}\n${'-'.repeat(22)}\n${lines.join('\n')}\n${'-'.repeat(22)}\nإجمالي الشراء: ${F2(d.cost)}\nإجمالي البيع: ${F2(d.sales)}\nصافي الربح: ${F2(d.netProfit)}\nالمحصّل: ${F2(d.paid)} | الآجل: ${F2(d.credit)}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     }
   </script>
 
