@@ -1,5 +1,5 @@
 // غيّر رقم النسخة عند كل تحديث للتطبيق عشان الأجهزة تاخد الجديد
-const VERSION = 'baraka-v4';
+const VERSION = 'baraka-v5';
 const SHELL = ['./', './index.html', './tailwind.css', './html2canvas.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

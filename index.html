@@ -1772,7 +1772,7 @@
           const d = new Date(nextVisit + 'T12:00:00');
           const diff = (visitDay - d.getDay() + 7) % 7;
           d.setDate(d.getDate() + diff);
-          nextVisit = d.toISOString().slice(0, 10);
+          nextVisit = localISO(d);
         }
       }
       const loc = formatMapLink(document.getElementById('merchLocInput').value);
@@ -2036,6 +2036,12 @@
                 ${m.phone ? `<p class="text-xs text-slate-500">${esc(m.phone)}</p>` : ''}
                 ${m.notes ? `<p class="text-xs bg-amber-50 text-amber-950 border border-amber-200 rounded-lg p-2 mt-1.5 flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-note"></use></svg><span>${esc(m.notes)}</span></p>` : ''}
                 <p class="text-[11px] mt-1 font-bold ${m.nextVisit && m.nextVisit <= today ? 'text-amber-700' : 'text-blue-800'}">الزيارة القادمة: ${m.nextVisit || '-'}</p>
+                <label class="flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-slate-700">يوم الزيارة:
+                  <select onchange="quickSetVisitDay('${m.id}', this.value)" class="p-1 border border-blue-300 rounded-lg bg-white text-[11px] font-bold">
+                    ${effDay === null || isNaN(effDay) ? '<option value="" selected>غير محدد</option>' : ''}
+                    ${ARABIC_WEEKDAYS.map((d, i) => `<option value="${i}" ${effDay === i ? 'selected' : ''}>${d}</option>`).join('')}
+                  </select>
+                </label>
                 <p class="text-[11px] text-slate-600 mt-0.5">فواتير: <strong>${count}</strong> • آجل: <strong class="text-rose-700">${credit.toFixed(2)} ج.م</strong></p>
               </div>
               <div class="flex flex-col gap-1">
@@ -4289,6 +4295,19 @@
       await pushCloudState();
       el.value = '';
       renderFinance();
+    }
+  
+    // ---- quick change of a merchant's weekly visit day ----
+    async function quickSetVisitDay(id, val) {
+      const m = state.merchants.find(x => String(x.id) === String(id));
+      if (!m || val === '') return;
+      const idx = Number(val);
+      m.visitDay = idx;
+      m.lockDay = true;
+      m.nextVisit = nextOccurrenceOfWeekdayISO(todayISO(), idx, 0); // أقرب يوم من الأسبوع المختار (اليوم لو هو نفسه)
+      await pushCloudState();
+      renderMerchants();
+      if (typeof renderDueReminders === 'function') renderDueReminders();
     }
   </script>
 
