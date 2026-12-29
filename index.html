@@ -735,8 +735,27 @@
       <!-- ================= 4. FINANCE ================= -->
       <section id="page-finance" class="hidden space-y-4">
         <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-gradient-to-br from-blue-700 to-blue-900 text-white p-3.5 rounded-2xl shadow-md">
+            <p class="text-[11px] text-blue-100 font-bold">رأس المال (أصل البضاعة)</p>
+            <p id="finCapitalVal" class="text-xl font-extrabold mt-1">0.00 ج.م</p>
+            <p class="text-[10px] text-blue-200 mt-0.5">للشراء والتوريد وسداد الموردين</p>
+          </div>
+          <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-3.5 rounded-2xl shadow-md">
+            <p class="text-[11px] text-emerald-100 font-bold">خزينة الأرباح (بعد المصاريف)</p>
+            <p id="finProfitWalletVal" class="text-xl font-extrabold mt-1">0.00 ج.م</p>
+            <p class="text-[10px] text-emerald-200 mt-0.5">المصاريف بتتخصم منها</p>
+          </div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-emerald-200 shadow-sm space-y-2">
+          <p class="text-[11px] font-extrabold text-emerald-800">سحب من الأرباح (مسحوبات شخصية)</p>
+          <div class="flex gap-1.5">
+            <input type="number" id="profWdAmt" min="0.01" step="0.01" placeholder="المبلغ..." class="flex-1 min-w-0 p-2 border border-emerald-300 rounded-lg text-xs font-bold">
+            <button type="button" onclick="withdrawProfit()" class="bg-emerald-700 text-white px-4 rounded-lg text-xs font-bold">سحب</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-[11px] text-slate-500 font-bold">الرصيد النقدي</p>
+            <p class="text-[11px] text-slate-500 font-bold">إجمالي النقدية (رأس مال + أرباح)</p>
             <p id="finCashBalanceVal" class="text-lg font-extrabold text-blue-800 mt-1">0.00 ج.م</p>
           </div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
@@ -802,7 +821,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-sm font-extrabold text-rose-800">مصروف جديد (يُخصم من الرصيد النقدي)</h3>
+            <h3 class="text-sm font-extrabold text-rose-800">مصروف جديد (يُخصم من الأرباح)</h3>
             <span id="expTotalAllBadge" class="text-[11px] font-extrabold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">الإجمالي: 0.00 ج.م</span>
           </div>
           <form onsubmit="submitExpense(event)" class="space-y-2.5">
@@ -1163,6 +1182,7 @@
       returns: [],
       trash: [],
       seq: {},
+      profitAdj: 0,
       updatedAt: 0
     };
 
@@ -1240,6 +1260,7 @@
         returns: Array.isArray(src.returns) ? src.returns : [],
         trash: Array.isArray(src.trash) ? src.trash.slice(0, 50) : [],
         seq: (src.seq && typeof src.seq === 'object') ? src.seq : {},
+        profitAdj: Number(src.profitAdj) || 0,
         updatedAt: Number(src.updatedAt) || 0
       };
     }
@@ -2641,6 +2662,12 @@
             <span class="text-emerald-700">مدفوع: ${Number(pur.paid || 0).toFixed(2)}</span>
             <span class="text-rose-700">آجل للمورد: ${Number(pur.remaining || 0).toFixed(2)}</span>
           </div>
+          ${(parseFloat(pur.remaining) || 0) > 0 ? `
+          <div class="flex gap-1.5 bg-amber-50 border border-amber-200 rounded-lg p-1.5">
+            <input type="number" min="0.01" step="0.01" id="purPay_${pur.id}" placeholder="مبلغ سداد الآجل..." class="flex-1 min-w-0 p-1.5 border border-amber-300 rounded-lg bg-white text-xs font-bold">
+            <button type="button" onclick="document.getElementById('purPay_${pur.id}').value='${Number(pur.remaining || 0).toFixed(2)}'" class="bg-slate-200 text-slate-800 px-2 rounded-lg text-[10px] font-bold">الكل</button>
+            <button type="button" onclick="payPurRow('${pur.id}')" class="bg-amber-600 text-white px-3 rounded-lg text-[11px] font-bold">سداد</button>
+          </div>` : ''}
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" onclick="openPurModal('${pur.id}')" class="bg-indigo-700 text-white py-1.5 rounded-lg text-xs font-bold">عرض</button>
             <button type="button" onclick="startEditPurchase('${pur.id}')" class="bg-amber-500 text-white py-1.5 rounded-lg text-xs font-bold">تعديل</button>
@@ -2692,14 +2719,24 @@
       m.classList.add('flex');
     }
 
+    async function payPurRow(id) {
+      const el = document.getElementById('purPay_' + id);
+      const ok = await payPurchaseCore(id, el ? el.value : '');
+      if (ok && typeof renderWarehouse === 'function') renderWarehouse();
+    }
+
     async function payPurchaseRemaining() {
       if (!currentModalPur) return;
-      const pur = state.purchases.find(x => String(x.id) === String(currentModalPur.id));
-      if (!pur) return;
+      if (await payPurchaseCore(currentModalPur.id, document.getElementById('pmPayAmt').value)) openPurModal(currentModalPur.id);
+    }
+
+    async function payPurchaseCore(id, rawAmt) {
+      const pur = state.purchases.find(x => String(x.id) === String(id));
+      if (!pur) return false;
       const rem = parseFloat(pur.remaining) || 0;
-      let amt = parseFloat(document.getElementById('pmPayAmt').value);
-      if (isNaN(amt) || amt <= 0) return alert('أدخل مبلغ سداد صحيح.');
-      if (rem <= 0) return alert('لا يوجد آجل على هذه الفاتورة.');
+      let amt = parseFloat(rawAmt);
+      if (isNaN(amt) || amt <= 0) { alert('أدخل مبلغ سداد صحيح.'); return false; }
+      if (rem <= 0) { alert('لا يوجد آجل على هذه الفاتورة.'); return false; }
       if (amt > rem) amt = rem;
       amt = Number(amt.toFixed(2));
       pur.paid = Number(((parseFloat(pur.paid) || 0) + amt).toFixed(2));
@@ -2710,7 +2747,7 @@
       renderPurHistory();
       if (typeof renderSupplierSettlements === 'function') renderSupplierSettlements();
       if (activePageName === 'finance') renderFinance();
-      openPurModal(pur.id);
+      return true;
     }
 
     function closePurModal() {
@@ -3793,7 +3830,7 @@
     }
 
     async function deleteExpense(id) {
-      if (!confirm('حذف هذا المصروف وإرجاع قيمته للرصيد النقدي؟')) return;
+      if (!confirm('حذف هذا المصروف وإرجاع قيمته لخزينة الأرباح؟')) return;
       const target = state.expenses.find(x => String(x.id) === String(id));
       if (!target) return;
       const amt = parseFloat(target.amount) || 0;
@@ -3902,6 +3939,11 @@
       const expenses = state.expenses.filter(x => (x.iso || '') === today).reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
 
       document.getElementById('finCashBalanceVal').textContent = `${cashBalance.toFixed(2)} ج.م`;
+      const _pw = profitWallet();
+      document.getElementById('finCapitalVal').textContent = `${(cashBalance - _pw).toFixed(2)} ج.م`;
+      const _pwEl = document.getElementById('finProfitWalletVal');
+      _pwEl.textContent = `${_pw.toFixed(2)} ج.م`;
+      _pwEl.className = 'text-xl font-extrabold mt-1' + (_pw < 0 ? ' text-rose-200' : '');
       document.getElementById('finTotalBalanceVal').textContent = `${totalBalance.toFixed(2)} ج.م`;
       document.getElementById('finTotalCollectedVal').textContent = `${totalCollected.toFixed(2)} ج.م`;
       document.getElementById('finTotalCreditVal').textContent = `${totalCredit.toFixed(2)} ج.م`;
@@ -4139,6 +4181,7 @@
       const credit = Math.min(parseFloat(inv.remaining) || 0, amount), cash = Number((amount - credit).toFixed(2));
       inv.remaining = Number(((parseFloat(inv.remaining) || 0) - credit).toFixed(2));
       inv.returnedAmt = Number(((parseFloat(inv.returnedAmt) || 0) + amount).toFixed(2));
+      inv.paid = Number(((parseFloat(inv.paid) || 0) - cash).toFixed(2));
       const g = parseFloat(inv.grandTotal) || 0;
       if (g > 0) inv.profit = Number(((parseFloat(inv.profit) || 0) * (1 - amount / g)).toFixed(2));
       inv.grandTotal = Number((g - amount).toFixed(2));
@@ -4205,6 +4248,31 @@
   
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
+  
+    // ================= Profit wallet (derived, always consistent) =================
+    function invProfitRatio(inv) {
+      const g = parseFloat(inv.grandTotal) || 0;
+      if (g <= 0) return 0;
+      return Math.min(1, (parseFloat(inv.profit) || 0) / g);
+    }
+    function profitWallet() {
+      const fromSales = state.invoices.reduce((s, i) => s + (parseFloat(i.paid) || 0) * invProfitRatio(i), 0);
+      const exp = state.expenses.reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+      return Number((fromSales - exp + (parseFloat(state.profitAdj) || 0)).toFixed(2));
+    }
+    async function withdrawProfit() {
+      const el = document.getElementById('profWdAmt');
+      const amt = Number((parseFloat(el.value) || 0).toFixed(2));
+      if (amt <= 0) return alert('أدخل مبلغ السحب.');
+      const w = profitWallet();
+      if (amt > w && !confirm(`المبلغ أكبر من رصيد الأرباح (${w.toFixed(2)}). هيتخصم الفرق من رأس المال. متابعة؟`)) return;
+      setBalance(getBalance() - amt);
+      state.profitAdj = Number(((parseFloat(state.profitAdj) || 0) - amt).toFixed(2));
+      logLedger('adjust', 'سحب من الأرباح', amt, todayISO());
+      await pushCloudState();
+      el.value = '';
+      renderFinance();
     }
   </script>
 
