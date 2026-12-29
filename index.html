@@ -4110,16 +4110,32 @@
         <div class="border rounded-xl p-2.5 ${x.c > 0 ? 'border-rose-300 bg-rose-50' : 'bg-slate-50'}">
           <div class="flex justify-between font-extrabold"><span>${esc(x.m.name)}</span><span class="text-rose-700">${F2(x.total)} ج.م</span></div>
           <div class="grid grid-cols-3 gap-1 text-[10px] text-center my-1.5 font-bold"><span class="bg-white rounded p-1">${F2(x.a)}</span><span class="bg-amber-100 rounded p-1">${F2(x.b)}</span><span class="bg-rose-200 rounded p-1">${F2(x.c)}</span></div>
-          <button type="button" onclick="sendStatement('${x.m.id}')" class="w-full bg-emerald-600 text-white py-1.5 rounded-lg font-bold">إرسال كشف حساب واتساب</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="sendStatement('${x.m.id}', 'last')" class="bg-emerald-600 text-white py-1.5 rounded-lg font-bold">كشف آخر فاتورة</button>
+            <button type="button" onclick="sendStatement('${x.m.id}', 'all')" class="bg-slate-700 text-white py-1.5 rounded-lg font-bold">كل الفواتير الآجلة</button>
+          </div>
         </div>`).join('');
     }
-    function sendStatement(id) {
+    function sendStatement(id, mode) {
       const m = state.merchants.find(x => String(x.id) === String(id));
       if (!m) return;
-      const invs = state.invoices.filter(i => String(i.merchId) === String(id)).slice().reverse();
-      let tp = 0, tr = 0;
-      const lines = invs.map(i => { tp += parseFloat(i.paid) || 0; tr += parseFloat(i.remaining) || 0; return `${i.iso} #${i.code}: ${F2(i.grandTotal)} | مدفوع ${F2(i.paid)} | آجل ${F2(i.remaining)}`; });
-      const txt = `كشف حساب - ${m.name}\n${'-'.repeat(22)}\n${lines.join('\n')}\n${'-'.repeat(22)}\nإجمالي المدفوع: ${F2(tp)} ج.م\nالمتبقي عليكم: ${F2(tr)} ج.م\nشكراً لتعاملكم`;
+      const mine = state.invoices.filter(i => String(i.merchId) === String(id)); // الأحدث أولاً
+      if (!mine.length) return alert('لا توجد فواتير لهذا التاجر.');
+      const totalRem = mine.reduce((s, i) => s + (parseFloat(i.remaining) || 0), 0);
+      const sep = '-'.repeat(22);
+      let txt;
+      if (mode === 'all') {
+        const open = mine.filter(i => (parseFloat(i.remaining) || 0) > 0).slice().reverse();
+        txt = `كشف حساب - ${m.name}\n${sep}\n` +
+          open.map(i => `${i.iso} #${i.code}\nقيمة الفاتورة: ${F2(i.grandTotal)} | المحصّل: ${F2(i.paid)} | المتبقي: ${F2(i.remaining)}`).join('\n\n') +
+          `\n${sep}\nإجمالي المتبقي عليكم: ${F2(totalRem)} ج.م\nشكراً لتعاملكم`;
+      } else {
+        const i = mine[0];
+        txt = `كشف حساب - ${m.name}\n${sep}\nآخر فاتورة #${i.code} بتاريخ ${i.iso}\n` +
+          `قيمة الفاتورة: ${F2(i.grandTotal)} ج.م\nالمدفوع / المحصّل: ${F2(i.paid)} ج.م\nالمتبقي على الفاتورة: ${F2(i.remaining)} ج.م\n${sep}\n` +
+          (mine.length > 1 || totalRem !== (parseFloat(i.remaining) || 0) ? `إجمالي المتبقي عليكم (كل الفواتير): ${F2(totalRem)} ج.م\n` : '') +
+          `شكراً لتعاملكم`;
+      }
       let ph = String(m.phone || '').replace(/\D/g, '');
       if (ph.startsWith('0')) ph = '20' + ph.slice(1);
       window.open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
