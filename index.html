@@ -2641,12 +2641,6 @@
             <span class="text-emerald-700">مدفوع: ${Number(pur.paid || 0).toFixed(2)}</span>
             <span class="text-rose-700">آجل للمورد: ${Number(pur.remaining || 0).toFixed(2)}</span>
           </div>
-          ${(parseFloat(pur.remaining) || 0) > 0 ? `
-          <div class="flex gap-1.5 bg-amber-50 border border-amber-200 rounded-lg p-1.5">
-            <input type="number" min="0.01" step="0.01" id="purPay_${pur.id}" placeholder="مبلغ سداد الآجل..." class="flex-1 min-w-0 p-1.5 border border-amber-300 rounded-lg bg-white text-xs font-bold">
-            <button type="button" onclick="document.getElementById('purPay_${pur.id}').value='${Number(pur.remaining || 0).toFixed(2)}'" class="bg-slate-200 text-slate-800 px-2 rounded-lg text-[10px] font-bold">الكل</button>
-            <button type="button" onclick="payPurRow('${pur.id}')" class="bg-amber-600 text-white px-3 rounded-lg text-[11px] font-bold">سداد</button>
-          </div>` : ''}
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" onclick="openPurModal('${pur.id}')" class="bg-indigo-700 text-white py-1.5 rounded-lg text-xs font-bold">عرض</button>
             <button type="button" onclick="startEditPurchase('${pur.id}')" class="bg-amber-500 text-white py-1.5 rounded-lg text-xs font-bold">تعديل</button>
@@ -2698,24 +2692,14 @@
       m.classList.add('flex');
     }
 
-    async function payPurRow(id) {
-      const el = document.getElementById('purPay_' + id);
-      const ok = await payPurchaseCore(id, el ? el.value : '');
-      if (ok && typeof renderWarehouse === 'function') renderWarehouse();
-    }
-
     async function payPurchaseRemaining() {
       if (!currentModalPur) return;
-      if (await payPurchaseCore(currentModalPur.id, document.getElementById('pmPayAmt').value)) openPurModal(currentModalPur.id);
-    }
-
-    async function payPurchaseCore(id, rawAmt) {
-      const pur = state.purchases.find(x => String(x.id) === String(id));
-      if (!pur) return false;
+      const pur = state.purchases.find(x => String(x.id) === String(currentModalPur.id));
+      if (!pur) return;
       const rem = parseFloat(pur.remaining) || 0;
-      let amt = parseFloat(rawAmt);
-      if (isNaN(amt) || amt <= 0) { alert('أدخل مبلغ سداد صحيح.'); return false; }
-      if (rem <= 0) { alert('لا يوجد آجل على هذه الفاتورة.'); return false; }
+      let amt = parseFloat(document.getElementById('pmPayAmt').value);
+      if (isNaN(amt) || amt <= 0) return alert('أدخل مبلغ سداد صحيح.');
+      if (rem <= 0) return alert('لا يوجد آجل على هذه الفاتورة.');
       if (amt > rem) amt = rem;
       amt = Number(amt.toFixed(2));
       pur.paid = Number(((parseFloat(pur.paid) || 0) + amt).toFixed(2));
@@ -2726,7 +2710,7 @@
       renderPurHistory();
       if (typeof renderSupplierSettlements === 'function') renderSupplierSettlements();
       if (activePageName === 'finance') renderFinance();
-      return true;
+      openPurModal(pur.id);
     }
 
     function closePurModal() {
