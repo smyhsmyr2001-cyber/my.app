@@ -4,8 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>البركة لتوزيع المواد الغذائية</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="البركة">
+  <link rel="stylesheet" href="tailwind.css">
+  <script src="html2canvas.min.js"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: linear-gradient(180deg, #e7edf4 0%, #f4f7fa 100%); }
     .bg-white.rounded-2xl { box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08); }
@@ -98,12 +105,6 @@
       <line x1="12" y1="22.08" x2="12" y2="12"></line>
     </symbol>
 
-    <symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-      <line x1="12" y1="9" x2="12" y2="13"></line>
-      <line x1="12" y1="17" x2="12.01" y2="17"></line>
-    </symbol>
-
     <symbol id="ico-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="2" y="6" width="20" height="12" rx="2"></rect>
       <circle cx="12" cy="12" r="2"></circle>
@@ -113,11 +114,6 @@
     <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
       <polyline points="9 22 9 12 15 12 15 22"></polyline>
-    </symbol>
-
-    <symbol id="ico-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="10"></circle>
-      <polyline points="12 6 12 12 16 14"></polyline>
     </symbol>
 
     <symbol id="ico-expense" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -213,7 +209,7 @@
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
             <svg class="w-4 h-4"><use href="#ico-gps"></use></svg>
-            مواعيد زيارات مستحقة
+            مواعيد زيارات مستحقة (حسب أيام الأسبوع)
           </span>
           <button type="button" onclick="openPage('merchants')" class="text-[11px] bg-amber-600 text-white px-2.5 py-1 rounded-lg font-bold">فتح</button>
         </div>
@@ -222,7 +218,6 @@
 
       <!-- ================= 0. HOME DASHBOARD (الواجهة الرئيسية) ================= -->
       <section id="page-home" class="space-y-3.5">
-        <!-- Colorful Hero Welcome & Live Summary Card -->
         <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-emerald-950 text-white rounded-3xl p-4 shadow-xl border border-amber-400/30 space-y-3">
           <div class="flex justify-between items-center">
             <div>
@@ -250,9 +245,7 @@
           </div>
         </div>
 
-        <!-- Square Colorful Icon Grid for All App Sections -->
         <div class="grid grid-cols-3 gap-2.5">
-          <!-- 1. إنشاء فاتورة بيع -->
           <button type="button" onclick="openPage('invoices')" class="icon-btn aspect-square bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-emerald-400/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-plus"></use></svg>
@@ -263,7 +256,6 @@
             </div>
           </button>
 
-          <!-- 2. سجل الفواتير -->
           <button type="button" onclick="openPage('invoices');setTimeout(()=>{document.getElementById('invHistoryList')?.scrollIntoView({behavior:'smooth'});},120);" class="icon-btn aspect-square bg-gradient-to-br from-blue-600 to-indigo-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-blue-400/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-invoice"></use></svg>
@@ -274,18 +266,16 @@
             </div>
           </button>
 
-          <!-- 3. العملاء والتجار -->
           <button type="button" onclick="openPage('merchants')" class="icon-btn aspect-square bg-gradient-to-br from-sky-500 to-cyan-700 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-sky-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-users"></use></svg>
             </div>
             <div>
-              <p class="text-xs font-extrabold leading-tight">العملاء</p>
+              <p class="text-xs font-extrabold leading-tight">العملاء والأيام</p>
               <p id="homeMerchCountSub" class="text-[10px] text-sky-100 mt-0.5">0 عميل</p>
             </div>
           </button>
 
-          <!-- 4. المخزن والأصناف -->
           <button type="button" onclick="openPage('warehouse');setWareSubTab('icons')" class="icon-btn aspect-square bg-gradient-to-br from-purple-600 to-violet-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-purple-400/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-warehouse"></use></svg>
@@ -296,7 +286,6 @@
             </div>
           </button>
 
-          <!-- 5. فواتير المشتريات -->
           <button type="button" onclick="openPage('warehouse');setWareSubTab('purchase')" class="icon-btn aspect-square bg-gradient-to-br from-indigo-500 to-blue-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-indigo-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-truck"></use></svg>
@@ -307,7 +296,6 @@
             </div>
           </button>
 
-          <!-- 6. تعريف صنف جديد -->
           <button type="button" onclick="openPage('warehouse');setWareSubTab('manage')" class="icon-btn aspect-square bg-gradient-to-br from-fuchsia-600 to-pink-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-fuchsia-400/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-box"></use></svg>
@@ -318,7 +306,6 @@
             </div>
           </button>
 
-          <!-- 7. الخزينة والرصيد -->
           <button type="button" onclick="openPage('finance')" class="icon-btn aspect-square bg-gradient-to-br from-amber-500 to-orange-700 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-amber-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-wallet"></use></svg>
@@ -329,7 +316,6 @@
             </div>
           </button>
 
-          <!-- 8. المصاريف -->
           <button type="button" onclick="openPage('finance');setTimeout(()=>{document.getElementById('expTitleInput')?.scrollIntoView({behavior:'smooth'});},120);" class="icon-btn aspect-square bg-gradient-to-br from-rose-500 to-red-700 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-rose-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-expense"></use></svg>
@@ -340,7 +326,6 @@
             </div>
           </button>
 
-          <!-- 9. الآجل والتحصيل -->
           <button type="button" onclick="openPage('merchants');document.getElementById('merchFilterCredit').value='credit';renderMerchants();" class="icon-btn aspect-square bg-gradient-to-br from-teal-600 to-emerald-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-teal-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-cash"></use></svg>
@@ -351,7 +336,6 @@
             </div>
           </button>
 
-          <!-- 10. تقارير الأيام -->
           <button type="button" onclick="openPage('finance');setTimeout(()=>{document.getElementById('dailySummaryList')?.scrollIntoView({behavior:'smooth'});},120);" class="icon-btn aspect-square bg-gradient-to-br from-cyan-600 to-blue-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-cyan-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-chart"></use></svg>
@@ -362,7 +346,6 @@
             </div>
           </button>
 
-          <!-- 11. إضافة عميل جديد -->
           <button type="button" onclick="openPage('merchants');resetMerchantForm();" class="icon-btn aspect-square bg-gradient-to-br from-lime-600 to-green-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-lime-300/40">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-inner">
               <svg class="w-7 h-7"><use href="#ico-user-plus"></use></svg>
@@ -373,7 +356,6 @@
             </div>
           </button>
 
-          <!-- 12. نسخة احتياطية -->
           <button type="button" onclick="exportUserBackup()" class="icon-btn aspect-square bg-gradient-to-br from-slate-700 to-slate-900 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 border border-slate-500/40">
             <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shadow-inner text-amber-300">
               <svg class="w-7 h-7"><use href="#ico-download"></use></svg>
@@ -381,6 +363,15 @@
             <div>
               <p class="text-xs font-extrabold leading-tight">نسخة احتياطية</p>
               <p class="text-[10px] text-slate-300 mt-0.5">حفظ البيانات</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="openTools('reports')" class="icon-btn aspect-square bg-gradient-to-br from-teal-600 to-teal-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2 relative">
+            <span id="toolsBadge" class="hidden absolute top-2 left-2 bg-rose-500 text-white text-[10px] font-extrabold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center"></span>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">📊</div>
+            <div>
+              <p class="text-xs font-extrabold leading-tight">أدوات وتقارير</p>
+              <p class="text-[10px] text-teal-100 mt-0.5">مرتجع • آجل • نواقص</p>
             </div>
           </button>
         </div>
@@ -452,7 +443,6 @@
           </form>
         </div>
 
-        <!-- Invoices Filter & History -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex justify-between items-center">
             <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -490,9 +480,30 @@
             <input type="tel" id="merchPhoneInput" placeholder="رقم الهاتف / واتساب" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm">
             <textarea id="merchNotesInput" rows="2" placeholder="ملاحظات المحل أو التاجر..." class="w-full p-2.5 border border-slate-300 rounded-xl text-sm"></textarea>
 
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">الزيارة القادمة</label>
-              <input type="date" id="merchNextVisitInput" class="w-full p-2 border border-slate-300 rounded-xl text-xs bg-slate-50">
+            <div class="bg-blue-50/70 p-2.5 rounded-xl border border-blue-200 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-blue-900 mb-1">يوم الزيارة الأسبوعي الثابت</label>
+                  <select id="merchVisitDayInput" class="w-full p-2 border border-blue-300 rounded-xl text-xs font-bold bg-white">
+                    <option value="">تلقائي حسب يوم الزيارة</option>
+                    <option value="0">الأحد</option>
+                    <option value="1">الاثنين</option>
+                    <option value="2">الثلاثاء</option>
+                    <option value="3">الأربعاء</option>
+                    <option value="4">الخميس</option>
+                    <option value="5">الجمعة</option>
+                    <option value="6">السبت</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">الزيارة القادمة</label>
+                  <input type="date" id="merchNextVisitInput" onchange="syncNextVisitWithWeekday()" class="w-full p-2 border border-slate-300 rounded-xl text-xs bg-white">
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="merchLockDayInput" checked class="rounded border-slate-300 text-blue-700">
+                <span>تثبيت العميل في نفس يوم الأسبوع تلقائياً عند إتمام زيارة أو فاتورة</span>
+              </label>
             </div>
 
             <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
@@ -515,22 +526,36 @@
           </form>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex gap-2 mb-3">
-            <input type="text" id="merchSearchInput" oninput="renderMerchants()" placeholder="بحث بالاسم أو المنطقة..." class="flex-1 p-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-blue-900">جدول العملاء حسب أيام الأسبوع</h3>
+            <span id="merchTodayBadge" class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <div id="weeklyScheduleStrip" class="flex gap-1.5 overflow-x-auto pill-scroll pb-1"></div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <input type="text" id="merchSearchInput" oninput="renderMerchants()" placeholder="بحث بالاسم/المنطقة..." class="col-span-2 p-2 border border-slate-300 rounded-xl text-xs bg-slate-50">
             <select id="merchFilterCredit" onchange="renderMerchants()" class="p-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
               <option value="all">الكل</option>
               <option value="credit">عليهم آجل</option>
             </select>
           </div>
+          <select id="merchFilterDay" onchange="renderMerchants()" class="w-full p-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
+            <option value="all">كل أيام الأسبوع</option>
+            <option value="today">عملاء اليوم</option>
+            <option value="0">الأحد</option>
+            <option value="1">الاثنين</option>
+            <option value="2">الثلاثاء</option>
+            <option value="3">الأربعاء</option>
+            <option value="4">الخميس</option>
+            <option value="5">الجمعة</option>
+            <option value="6">السبت</option>
+          </select>
           <div id="merchList" class="space-y-2.5"></div>
         </div>
       </section>
 
-      <!-- ================= 3. WAREHOUSE (ICON GRID + PURCHASE INVOICES + PRODUCT SETUP) ================= -->
+      <!-- ================= 3. WAREHOUSE ================= -->
       <section id="page-warehouse" class="hidden space-y-3.5">
-
-        <!-- Warehouse Sub-Navigation Bar -->
         <div class="grid grid-cols-3 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm text-xs font-extrabold gap-1">
           <button type="button" id="wareTabBtn-icons" onclick="setWareSubTab('icons')" class="py-2.5 rounded-xl bg-blue-700 text-white flex items-center justify-center gap-1">
             <svg class="w-4 h-4"><use href="#ico-box"></use></svg>
@@ -546,9 +571,7 @@
           </button>
         </div>
 
-        <!-- SUB-TAB A: VISUAL ICON INVENTORY GRID -->
         <div id="wareSub-icons" class="space-y-3">
-          <!-- Inventory Summary Strip -->
           <div class="grid grid-cols-3 gap-2">
             <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm text-center">
               <p class="text-[10px] font-bold text-slate-500">إجمالي الكراتين</p>
@@ -564,7 +587,6 @@
             </div>
           </div>
 
-          <!-- Search + Brand Filter Pills -->
           <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex gap-2">
               <input type="text" id="wareSearchInput" oninput="renderWarehouse()" placeholder="ابحث عن صنف أو طعم أو باركود..." class="flex-1 p-2 border border-slate-300 rounded-xl text-xs bg-slate-50">
@@ -576,11 +598,9 @@
             <div id="wareBrandPills" class="flex gap-1.5 overflow-x-auto pill-scroll pb-0.5"></div>
           </div>
 
-          <!-- Visual Icon Cards Grid -->
           <div id="wareIconGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         </div>
 
-        <!-- SUB-TAB B: PURCHASE INVOICES (توريد المخزن بفاتورة مشتريات مسجلة) -->
         <div id="wareSub-purchase" class="hidden space-y-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex justify-between items-center mb-3">
@@ -599,7 +619,6 @@
                 <input type="text" id="purRefInput" placeholder="رقم فاتورة المورد (اختياري)" class="p-2.5 border border-slate-300 rounded-xl text-xs bg-slate-50">
               </div>
 
-              <!-- Quick Product Picker for Purchase -->
               <div class="bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-200 space-y-2">
                 <div class="flex gap-1.5">
                   <input type="text" id="purSearchInput" oninput="renderPurPicker()" placeholder="اختر الأصناف الواردة للمخزن..." class="flex-1 p-2 border border-indigo-300 rounded-xl bg-white text-xs">
@@ -608,7 +627,6 @@
                 <div id="purPickerList" class="max-h-36 overflow-y-auto space-y-1.5"></div>
               </div>
 
-              <!-- Draft Purchase Items -->
               <div>
                 <div class="flex justify-between items-center mb-1.5">
                   <span class="text-xs font-bold text-slate-700">أصناف فاتورة المشتريات</span>
@@ -619,7 +637,6 @@
                 </div>
               </div>
 
-              <!-- Payment & Notes for Purchase -->
               <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                 <div class="grid grid-cols-2 gap-2">
                   <div>
@@ -642,7 +659,6 @@
             </form>
           </div>
 
-          <!-- Purchase Invoices History -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex justify-between items-center">
               <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -655,7 +671,6 @@
           </div>
         </div>
 
-        <!-- SUB-TAB C: DEFINE / EDIT PRODUCT CARD -->
         <div id="wareSub-manage" class="hidden space-y-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <h2 id="prodFormHeading" class="text-sm font-extrabold text-blue-900 mb-3 flex items-center gap-1.5">
@@ -668,7 +683,7 @@
 
               <div class="grid grid-cols-2 gap-2">
                 <input type="text" id="prodCategoryInput" placeholder="التصنيف / الشركة (بسكوت، ويفر...)" class="p-2.5 border border-slate-300 rounded-xl text-xs">
-                <input type="number" min="0" step="1" id="prodMinAlertInput" value="2" placeholder="حد التنبيه (كرتونة)" class="p-2.5 border border-slate-300 rounded-xl text-xs" title="تنبيه انخفاض المخزون بالكرتونة">
+                <input type="number" min="0" step="1" id="prodMinAlertInput" value="2" placeholder="حد التنبيه (كرتونة)" class="p-2.5 border border-slate-300 rounded-xl text-xs">
               </div>
 
               <div class="flex gap-1.5">
@@ -758,7 +773,6 @@
           </div>
         </div>
 
-        <!-- Daily Sales & Profit Breakdown -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex justify-between items-center mb-3">
             <h3 class="text-sm font-extrabold text-blue-900">مبيعات ومشتريات وأرباح كل يوم</h3>
@@ -776,6 +790,14 @@
             <button type="button" onclick="changeBalance(1)" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">+</button>
             <button type="button" onclick="changeBalance(-1)" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">-</button>
           </div>
+        </div>
+
+        <div id="supplierSettlementCard" class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-2.5">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-amber-900">سداد دفعة من آجل الموردين</h3>
+            <span id="suppCreditBadge" class="text-[11px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">0.00 ج.م</span>
+          </div>
+          <div id="supplierBalancesList" class="space-y-2"></div>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
@@ -912,6 +934,14 @@
         <div class="flex justify-between text-emerald-700"><span>المدفوع للمورد:</span><span><span id="pmPaid"></span> ج.م</span></div>
         <div class="flex justify-between text-rose-700"><span>المتبقي (آجل):</span><span><span id="pmRemaining"></span> ج.م</span></div>
       </div>
+      <div id="pmPayBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2">
+        <p class="text-[11px] font-extrabold text-amber-900">سداد من آجل المورد (لا يغيّر المخزن)</p>
+        <div class="flex gap-1.5">
+          <input type="number" id="pmPayAmt" min="0.01" step="0.01" placeholder="مبلغ السداد..." class="flex-1 p-2 border border-amber-300 rounded-lg bg-white text-xs font-bold">
+          <button type="button" onclick="document.getElementById('pmPayAmt').value = Number(currentModalPur.remaining || 0).toFixed(2)" class="bg-slate-200 text-slate-800 px-2.5 rounded-lg text-[10px] font-bold">الكل</button>
+          <button type="button" onclick="payPurchaseRemaining()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 rounded-lg text-[11px] font-bold">سداد من النقدي</button>
+        </div>
+      </div>
       <div class="grid grid-cols-2 gap-2 pt-2 border-t">
         <button type="button" onclick="printPurchaseNow()" class="bg-indigo-700 hover:bg-indigo-800 text-white py-2.5 rounded-xl text-xs font-bold">طباعة الفاتورة</button>
         <button type="button" id="pmEditBtn" class="bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl text-xs font-bold">تعديل</button>
@@ -948,7 +978,6 @@
         </div>
       </div>
 
-      <!-- Credit Collection Box -->
       <div id="mpCollectCreditBox" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 space-y-2">
         <div class="flex justify-between items-center">
           <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1">
@@ -1088,7 +1117,9 @@
   <script>
     const FIREBASE_DB_URL = 'https://samih-a143f-default-rtdb.firebaseio.com';
 
-    const SESSION_KEY = 'dist_v12_session';
+    const SESSION_KEY = 'dist_v13_session';
+    const ARABIC_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
     const INITIAL_PRODUCTS = [
       { id: 'p1', name: 'تشوكو ميكس - فراولة', category: 'تشوكو ميكس', barcode: '', defaultUnit: 'carton', upc: 6, stockBoxes: 0, minAlertCartons: 2, costCarton: 250, sellCarton: 0 },
       { id: 'p2', name: 'تشوكو ميكس - شيكولاتة', category: 'تشوكو ميكس', barcode: '', defaultUnit: 'carton', upc: 6, stockBoxes: 0, minAlertCartons: 2, costCarton: 250, sellCarton: 0 },
@@ -1129,6 +1160,9 @@
       purchases: [],
       expenses: [],
       ledger: [],
+      returns: [],
+      trash: [],
+      seq: {},
       updatedAt: 0
     };
 
@@ -1173,7 +1207,7 @@
     async function cloudGet(path) {
       if (!isCloudConfigured()) return null;
       const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
-      if (!res.ok) throw new Error('Cloud read failed');
+      if (!res.ok) throw new Error('Cloud read failed (HTTP ' + res.status + ')');
       return await res.json();
     }
 
@@ -1184,12 +1218,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error('Cloud write failed');
+      if (!res.ok) throw new Error('Cloud write failed (HTTP ' + res.status + ')');
       return true;
     }
 
     function localAccountKey(ukey) {
-      return 'dist_v12_acc_' + ukey;
+      return 'dist_v13_acc_' + ukey;
     }
 
     function normalizeStateObject(raw) {
@@ -1203,6 +1237,9 @@
         purchases: Array.isArray(src.purchases) ? src.purchases : [],
         expenses: Array.isArray(src.expenses) ? src.expenses : [],
         ledger: Array.isArray(src.ledger) ? src.ledger : [],
+        returns: Array.isArray(src.returns) ? src.returns : [],
+        trash: Array.isArray(src.trash) ? src.trash.slice(0, 50) : [],
+        seq: (src.seq && typeof src.seq === 'object') ? src.seq : {},
         updatedAt: Number(src.updatedAt) || 0
       };
     }
@@ -1362,7 +1399,7 @@
           msg.textContent = 'تم الدخول محلياً (تعذر الاتصال بالسحابة مؤقتاً).';
           msg.className = 'text-[11px] text-center text-amber-700 font-bold';
         } else {
-          msg.textContent = 'تعذر الاتصال بقاعدة البيانات السحابية.';
+          msg.textContent = 'تعذر الاتصال بقاعدة البيانات السحابية. (' + (err && err.message ? err.message : 'خطأ شبكة') + ')  — 401/403 معناها قواعد Firebase مقفولة، وخطأ شبكة معناه مفيش إنترنت أو الرابط محجوب.';
           msg.className = 'text-[11px] text-center text-rose-600 font-bold';
           return;
         }
@@ -1409,14 +1446,77 @@
       state.balance = Number(Number(n).toFixed(2));
     }
 
+    function localISO(d) {
+      const dt = d instanceof Date ? d : new Date();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function todayISO() {
-      return new Date().toISOString().slice(0, 10);
+      return localISO(new Date());
+    }
+
+    function esc(v) {
+      return String(v === undefined || v === null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function getWeekdayIndexFromISO(isoStr) {
+      if (!isoStr) return new Date().getDay();
+      const d = new Date(isoStr + 'T12:00:00');
+      return isNaN(d.getTime()) ? new Date().getDay() : d.getDay();
+    }
+
+    function nextOccurrenceOfWeekdayISO(fromISO, targetWeekdayIdx, minDaysAhead = 7) {
+      const target = Number(targetWeekdayIdx);
+      if (isNaN(target) || target < 0 || target > 6) {
+        return plusDaysISO(fromISO, minDaysAhead);
+      }
+      const base = fromISO ? new Date(fromISO + 'T12:00:00') : new Date();
+      base.setDate(base.getDate() + minDaysAhead);
+      const diff = (target - base.getDay() + 7) % 7;
+      base.setDate(base.getDate() + diff);
+      return localISO(base);
+    }
+
+    function syncNextVisitWithWeekday() {
+      const daySel = document.getElementById('merchVisitDayInput');
+      const visitInp = document.getElementById('merchNextVisitInput');
+      if (!daySel || !visitInp) return;
+      if (daySel.value === '' && visitInp.value) {
+        daySel.value = String(getWeekdayIndexFromISO(visitInp.value));
+      }
+    }
+
+    function recordMerchantVisit(merchId, visitISO = null, fromInvoice = false) {
+      const idx = state.merchants.findIndex(m => String(m.id) === String(merchId));
+      if (idx === -1) return;
+      const m = state.merchants[idx];
+      const baseISO = visitISO || todayISO();
+      const lockDay = m.lockDay !== undefined ? Boolean(m.lockDay) : true;
+      let fixedDay = (m.visitDay !== '' && m.visitDay !== null && m.visitDay !== undefined) ? Number(m.visitDay) : null;
+
+      if (lockDay && (fixedDay === null || isNaN(fixedDay))) {
+        fixedDay = getWeekdayIndexFromISO(baseISO);
+        m.visitDay = fixedDay;
+      }
+
+      m.lastVisit = baseISO;
+      if (lockDay && fixedDay !== null && !isNaN(fixedDay)) {
+        m.visitDay = fixedDay;
+        m.nextVisit = nextOccurrenceOfWeekdayISO(baseISO, fixedDay, 7);
+      } else if (!fromInvoice) {
+        m.nextVisit = plusDaysISO(baseISO, 7);
+      }
     }
 
     function plusDaysISO(base, days) {
       const d = base ? new Date(base + 'T12:00:00') : new Date();
       d.setDate(d.getDate() + days);
-      return d.toISOString().slice(0, 10);
+      return localISO(d);
     }
 
     function logLedger(kind, title, amount, iso = null) {
@@ -1455,11 +1555,17 @@
     }
 
     function openPage(page) {
+      if (page === 'merchants' && activePageName !== 'merchants') {
+        const cf = document.getElementById('merchFilterCredit');
+        const df = document.getElementById('merchFilterDay');
+        if (cf) cf.value = 'all';
+        if (df) df.value = 'all';
+      }
       activePageName = page;
       const pageTitles = {
         home: 'الرئيسية',
         invoices: 'المبيعات والفواتير',
-        merchants: 'العملاء والتجار',
+        merchants: 'العملاء وأيام الأسبوع',
         warehouse: 'المخزن والمشتريات',
         finance: 'الخزينة والتقارير'
       };
@@ -1540,18 +1646,24 @@
         return;
       }
       box.classList.remove('hidden');
-      list.innerHTML = due.slice(0, 4).map(m => `
-        <div class="flex justify-between items-center bg-white px-2.5 py-1.5 rounded-xl border border-amber-200">
-          <span><strong>${m.name}</strong> ${m.area ? '(' + m.area + ')' : ''} • ${m.nextVisit}</span>
-          <button type="button" onclick="bumpVisit('${m.id}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded-lg text-[10px] font-bold">+7 أيام</button>
-        </div>
-      `).join('');
+      list.innerHTML = due.slice(0, 4).map(m => {
+        const effDay = (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null)
+          ? Number(m.visitDay)
+          : (m.nextVisit ? getWeekdayIndexFromISO(m.nextVisit) : null);
+        const dayLbl = effDay !== null && !isNaN(effDay) ? ARABIC_WEEKDAYS[effDay] : '';
+        return `
+          <div class="flex justify-between items-center bg-white px-2.5 py-1.5 rounded-xl border border-amber-200">
+            <span><strong>${esc(m.name)}</strong> ${m.area ? '(' + esc(m.area) + ')' : ''} ${dayLbl ? '• ' + dayLbl : ''} • ${m.nextVisit}</span>
+            <button type="button" onclick="bumpVisit('${m.id}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded-lg text-[10px] font-bold">تمت الزيارة (+أسبوع)</button>
+          </div>
+        `;
+      }).join('');
     }
 
     async function bumpVisit(id) {
       const i = state.merchants.findIndex(x => String(x.id) === String(id));
       if (i === -1) return;
-      state.merchants[i].nextVisit = plusDaysISO(todayISO(), 7);
+      recordMerchantVisit(id, todayISO(), false);
       await pushCloudState();
       renderDueReminders();
       renderMerchants();
@@ -1629,15 +1741,27 @@
       const area = document.getElementById('merchAreaInput').value.trim();
       const phone = document.getElementById('merchPhoneInput').value.trim();
       const notes = document.getElementById('merchNotesInput').value.trim();
-      const nextVisit = document.getElementById('merchNextVisitInput').value || plusDaysISO(todayISO(), 7);
+      const rawDay = document.getElementById('merchVisitDayInput').value;
+      const lockDay = document.getElementById('merchLockDayInput').checked;
+      let nextVisit = document.getElementById('merchNextVisitInput').value || plusDaysISO(todayISO(), 7);
+      let visitDay = rawDay !== '' ? Number(rawDay) : (lockDay ? getWeekdayIndexFromISO(nextVisit) : '');
+      if (lockDay && visitDay !== '' && !isNaN(visitDay)) {
+        const currentDay = getWeekdayIndexFromISO(nextVisit);
+        if (currentDay !== visitDay) {
+          const d = new Date(nextVisit + 'T12:00:00');
+          const diff = (visitDay - d.getDay() + 7) % 7;
+          d.setDate(d.getDate() + diff);
+          nextVisit = d.toISOString().slice(0, 10);
+        }
+      }
       const loc = formatMapLink(document.getElementById('merchLocInput').value);
       if (!name) return;
 
       if (editId) {
         const i = state.merchants.findIndex(x => String(x.id) === String(editId));
-        if (i !== -1) state.merchants[i] = { ...state.merchants[i], name, area, phone, notes, nextVisit, loc };
+        if (i !== -1) state.merchants[i] = { ...state.merchants[i], name, area, phone, notes, visitDay, lockDay, nextVisit, loc };
       } else {
-        state.merchants.unshift({ id: 'm_' + Date.now(), name, area, phone, notes, nextVisit, loc });
+        state.merchants.unshift({ id: 'm_' + Date.now(), name, area, phone, notes, visitDay, lockDay, nextVisit, loc });
       }
       await pushCloudState();
       resetMerchantForm();
@@ -1654,6 +1778,8 @@
       document.getElementById('merchAreaInput').value = m.area || '';
       document.getElementById('merchPhoneInput').value = m.phone || '';
       document.getElementById('merchNotesInput').value = m.notes || '';
+      document.getElementById('merchVisitDayInput').value = (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null) ? String(m.visitDay) : '';
+      document.getElementById('merchLockDayInput').checked = m.lockDay !== undefined ? Boolean(m.lockDay) : true;
       document.getElementById('merchNextVisitInput').value = m.nextVisit || plusDaysISO(todayISO(), 7);
       document.getElementById('merchLocInput').value = m.loc || '';
       document.getElementById('merchFormHeading').textContent = 'تعديل تاجر';
@@ -1678,6 +1804,8 @@
       document.getElementById('merchPhoneInput').value = '';
       document.getElementById('merchNotesInput').value = '';
       document.getElementById('merchLocInput').value = '';
+      document.getElementById('merchVisitDayInput').value = '';
+      document.getElementById('merchLockDayInput').checked = true;
       document.getElementById('merchNextVisitInput').value = plusDaysISO(todayISO(), 7);
       document.getElementById('merchFormHeading').textContent = 'تاجر / محل';
       document.getElementById('saveMerchBtn').textContent = 'حفظ';
@@ -1692,7 +1820,6 @@
       let toCollect = parseFloat(amount);
       if (isNaN(toCollect) || toCollect <= 0) return alert('أدخل مبلغ تحصيل صحيح.');
 
-      // نوزع التحصيل على الفواتير الآجلة للتاجر من الأقدم للأحدث
       const creditInvs = state.invoices
         .filter(inv => String(inv.merchId) === String(merchId) && (parseFloat(inv.remaining) || 0) > 0)
         .reverse();
@@ -1729,8 +1856,13 @@
       const totalPaid = custInvs.reduce((s, x) => s + (parseFloat(x.paid) || 0), 0);
       const totalCredit = Number(custInvs.reduce((s, x) => s + (parseFloat(x.remaining) || 0), 0).toFixed(2));
 
+      const effDay = (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null)
+        ? Number(m.visitDay)
+        : (m.nextVisit ? getWeekdayIndexFromISO(m.nextVisit) : null);
+      const dayLbl = effDay !== null && !isNaN(effDay) ? `يوم ${ARABIC_WEEKDAYS[effDay]}` : '';
+
       document.getElementById('mpTitle').textContent = m.name;
-      document.getElementById('mpSub').textContent = `${m.area || ''} ${m.phone ? '• ' + m.phone : ''} • (${custInvs.length})`;
+      document.getElementById('mpSub').textContent = `${m.area || ''} ${m.phone ? '• ' + m.phone : ''} ${dayLbl ? '• ' + dayLbl : ''} • (${custInvs.length})`;
 
       const notesBox = document.getElementById('mpNotesBox');
       if (m.notes) {
@@ -1800,10 +1932,43 @@
       modal.classList.remove('flex');
     }
 
+    function selectDayFilterFromStrip(dayVal) {
+      const sel = document.getElementById('merchFilterDay');
+      if (sel) {
+        sel.value = sel.value === String(dayVal) ? 'all' : String(dayVal);
+        renderMerchants();
+      }
+    }
+
     function renderMerchants() {
       const q = (document.getElementById('merchSearchInput')?.value || '').trim().toLowerCase();
       const creditOnly = (document.getElementById('merchFilterCredit')?.value || 'all') === 'credit';
+      const dayFilter = document.getElementById('merchFilterDay')?.value || 'all';
       const today = todayISO();
+      const todayIdx = getWeekdayIndexFromISO(today);
+
+      const todayBadge = document.getElementById('merchTodayBadge');
+      if (todayBadge) todayBadge.textContent = `اليوم: ${ARABIC_WEEKDAYS[todayIdx]}`;
+
+      const strip = document.getElementById('weeklyScheduleStrip');
+      if (strip) {
+        strip.innerHTML = ARABIC_WEEKDAYS.map((dayLabel, idx) => {
+          const cnt = state.merchants.filter(m => {
+            const effDay = (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null)
+              ? Number(m.visitDay)
+              : (m.nextVisit ? getWeekdayIndexFromISO(m.nextVisit) : null);
+            return effDay === idx;
+          }).length;
+          const active = dayFilter === String(idx);
+          const isToday = idx === todayIdx;
+          return `
+            <button type="button" onclick="selectDayFilterFromStrip('${idx}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border shrink-0 ${active ? 'bg-blue-700 text-white border-blue-700' : (isToday ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-slate-50 text-slate-700 border-slate-200')}">
+              ${dayLabel} (${cnt})
+            </button>
+          `;
+        }).join('');
+      }
+
       const list = state.merchants.filter(m => {
         const matchText = (m.name || '').toLowerCase().includes(q) ||
           (m.area || '').toLowerCase().includes(q) ||
@@ -1811,30 +1976,49 @@
         if (!matchText) return false;
         if (creditOnly) {
           const cr = state.invoices.filter(inv => String(inv.merchId) === String(m.id)).reduce((s, x) => s + (parseFloat(x.remaining) || 0), 0);
-          return cr > 0;
+          if (cr <= 0) return false;
+        }
+        const effDay = (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null)
+          ? Number(m.visitDay)
+          : (m.nextVisit ? getWeekdayIndexFromISO(m.nextVisit) : null);
+        if (dayFilter === 'today') {
+          return effDay === todayIdx || (m.nextVisit && m.nextVisit <= today);
+        }
+        if (dayFilter !== 'all') {
+          return effDay === Number(dayFilter);
         }
         return true;
       });
+
       const box = document.getElementById('merchList');
       if (!list.length) {
-        box.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">لا يوجد تجار</p>';
+        box.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">لا يوجد تجار مطابقون</p>';
         return;
       }
       box.innerHTML = list.map(m => {
         const count = state.invoices.filter(inv => String(inv.merchId) === String(m.id)).length;
         const credit = state.invoices.filter(inv => String(inv.merchId) === String(m.id)).reduce((s, x) => s + (parseFloat(x.remaining) || 0), 0);
+        const effDay = (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null)
+          ? Number(m.visitDay)
+          : (m.nextVisit ? getWeekdayIndexFromISO(m.nextVisit) : null);
+        const dayName = effDay !== null && !isNaN(effDay) ? ARABIC_WEEKDAYS[effDay] : '-';
+        const isLocked = m.lockDay !== undefined ? Boolean(m.lockDay) : true;
         return `
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
             <div class="flex justify-between items-start gap-2">
               <div>
-                <p class="font-bold text-sm text-slate-900">${m.name}</p>
-                ${m.area ? `<p class="text-xs text-slate-600">${m.area}</p>` : ''}
-                ${m.phone ? `<p class="text-xs text-slate-500">${m.phone}</p>` : ''}
-                ${m.notes ? `<p class="text-xs bg-amber-50 text-amber-950 border border-amber-200 rounded-lg p-2 mt-1.5 flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-note"></use></svg><span>${m.notes}</span></p>` : ''}
-                <p class="text-[11px] mt-1 font-bold ${m.nextVisit && m.nextVisit <= today ? 'text-amber-700' : 'text-blue-800'}">الزيارة: ${m.nextVisit || '-'}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="font-bold text-sm text-slate-900">${esc(m.name)}</p>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isLocked ? 'bg-blue-100 text-blue-900' : 'bg-slate-200 text-slate-700'}">يوم ${dayName}${isLocked ? ' • مثبت' : ''}</span>
+                </div>
+                ${m.area ? `<p class="text-xs text-slate-600 mt-0.5">${esc(m.area)}</p>` : ''}
+                ${m.phone ? `<p class="text-xs text-slate-500">${esc(m.phone)}</p>` : ''}
+                ${m.notes ? `<p class="text-xs bg-amber-50 text-amber-950 border border-amber-200 rounded-lg p-2 mt-1.5 flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0"><use href="#ico-note"></use></svg><span>${esc(m.notes)}</span></p>` : ''}
+                <p class="text-[11px] mt-1 font-bold ${m.nextVisit && m.nextVisit <= today ? 'text-amber-700' : 'text-blue-800'}">الزيارة القادمة: ${m.nextVisit || '-'}</p>
                 <p class="text-[11px] text-slate-600 mt-0.5">فواتير: <strong>${count}</strong> • آجل: <strong class="text-rose-700">${credit.toFixed(2)} ج.م</strong></p>
               </div>
               <div class="flex flex-col gap-1">
+                <button type="button" onclick="bumpVisit('${m.id}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">تمت الزيارة</button>
                 <button type="button" onclick="startEditMerchant('${m.id}')" class="bg-amber-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold">تعديل</button>
                 <button type="button" onclick="deleteMerchant('${m.id}')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold">حذف</button>
               </div>
@@ -1935,7 +2119,7 @@
       if (text.includes('فراول')) return { emoji: '🍓', bg: 'bg-rose-50', ring: 'border-rose-200', badge: 'bg-rose-100 text-rose-800' };
       if (text.includes('شيكولات') || text.includes('دارك') || text.includes('تشوكو')) return { emoji: '🍫', bg: 'bg-amber-50', ring: 'border-amber-200', badge: 'bg-amber-100 text-amber-900' };
       if (text.includes('فانيلي')) return { emoji: '🍦', bg: 'bg-yellow-50', ring: 'border-yellow-200', badge: 'bg-yellow-100 text-yellow-800' };
-      if (text.includes('بستاشي') || text.includes('فستق')) return { emoji: 'Pistachio', emojiChar: '🟢', bg: 'bg-emerald-50', ring: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800' };
+      if (text.includes('بستاشي') || text.includes('فستق')) return { emoji: '🟢', bg: 'bg-emerald-50', ring: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800' };
       if (text.includes('بندق')) return { emoji: '🌰', bg: 'bg-orange-50', ring: 'border-orange-200', badge: 'bg-orange-100 text-orange-800' };
       if (text.includes('جوز هند')) return { emoji: '🥥', bg: 'bg-sky-50', ring: 'border-sky-200', badge: 'bg-sky-100 text-sky-800' };
       if (text.includes('ويفر')) return { emoji: '🧇', bg: 'bg-indigo-50', ring: 'border-indigo-200', badge: 'bg-indigo-100 text-indigo-800' };
@@ -2040,7 +2224,7 @@
 
       const badge = document.getElementById('pimIconBadge');
       badge.className = `w-11 h-11 rounded-2xl ${vis.badge} flex items-center justify-center text-xl font-extrabold shrink-0`;
-      badge.textContent = vis.emojiChar || vis.emoji;
+      badge.textContent = vis.emoji;
 
       document.getElementById('pimName').textContent = p.name;
       document.getElementById('pimMeta').textContent = `${getProductCategory(p)} • ${upc} علبة/كرتونة ${p.barcode ? '• باركود: ' + p.barcode : ''}`;
@@ -2074,7 +2258,6 @@
     }
 
     function renderWarehouse() {
-      // Calculate overall inventory stats
       let totalCartons = 0;
       let totalCostVal = 0;
       let totalSellVal = 0;
@@ -2094,13 +2277,12 @@
       document.getElementById('wareStatCostVal').textContent = `${totalCostVal.toFixed(0)} ج.م`;
       document.getElementById('wareStatSellVal').textContent = `${totalSellVal.toFixed(0)} ج.م`;
 
-      // Render category filter pills
       const pillsBox = document.getElementById('wareBrandPills');
       if (pillsBox) {
         pillsBox.innerHTML = Array.from(categoriesSet).map(cat => {
           const active = selectedWareCategory === cat;
           const label = cat === 'all' ? `الكل (${state.products.length})` : cat;
-          return `<button type="button" onclick="setWareCategoryFilter('${cat.replace(/'/g, "\'")}')" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${active ? 'bg-blue-700 text-white border-blue-700' : 'bg-slate-100 text-slate-700 border-slate-200'}">${label}</button>`;
+          return `<button type="button" onclick="setWareCategoryFilter('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${active ? 'bg-blue-700 text-white border-blue-700' : 'bg-slate-100 text-slate-700 border-slate-200'}">${label}</button>`;
         }).join('');
       }
 
@@ -2141,10 +2323,10 @@
         return `
           <div onclick="openProdIconModal('${p.id}')" class="icon-btn cursor-pointer bg-white rounded-2xl p-2.5 border ${borderClass} shadow-sm flex flex-col justify-between items-center text-center space-y-1.5 relative">
             <div class="w-12 h-12 rounded-2xl ${vis.bg} border ${vis.ring} flex items-center justify-center text-2xl shadow-inner">
-              ${vis.emojiChar || vis.emoji}
+              ${vis.emoji}
             </div>
             <div class="w-full">
-              <p class="font-extrabold text-xs text-slate-900 leading-snug line-clamp-2 min-h-[2rem]">${p.name}</p>
+              <p class="font-extrabold text-xs text-slate-900 leading-snug line-clamp-2 min-h-[2rem]">${esc(p.name)}</p>
               <p class="text-[10px] text-slate-500 mt-0.5">${boxes} علبة • ${sellC > 0 ? sellC + ' ج.م' : 'بدون سعر بيع'}</p>
             </div>
             <div class="w-full pt-1 border-t border-slate-100 flex items-center justify-between gap-1">
@@ -2156,7 +2338,7 @@
       }).join('');
     }
 
-    // ================= PURCHASE INVOICES (فواتير المشتريات وتوريد المخزن) =================
+    // ================= PURCHASE INVOICES =================
     function renderPurPicker() {
       const q = (document.getElementById('purSearchInput')?.value || '').trim().toLowerCase();
       const list = state.products.filter(p =>
@@ -2170,8 +2352,8 @@
         return `
           <div class="flex justify-between items-center bg-white p-2 rounded-lg border text-xs">
             <div>
-              <span class="font-bold text-slate-900">${p.name}</span>
-              <span class="block text-[10px] text-slate-500">رصيد: ${( (parseFloat(p.stockBoxes)||0) / upc ).toFixed(1)} كرتونة • شراء: ${costC.toFixed(2)} ج.م</span>
+              <span class="font-bold text-slate-900">${esc(p.name)}</span>
+              <span class="block text-[10px] text-slate-500">رصيد: ${((parseFloat(p.stockBoxes)||0) / upc).toFixed(1)} كرتونة • شراء: ${costC.toFixed(2)} ج.م</span>
             </div>
             <button type="button" onclick="addPurDraftProduct('${p.id}')" class="bg-indigo-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">+ توريد</button>
           </div>
@@ -2273,7 +2455,7 @@
         return `
           <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2 text-xs">
             <div class="flex justify-between items-center">
-              <span class="font-bold text-slate-900">${item.name}</span>
+              <span class="font-bold text-slate-900">${esc(item.name)}</span>
               <button type="button" onclick="removePurDraftItem('${item.uid}')" class="text-rose-600 font-bold">✕</button>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
@@ -2321,13 +2503,13 @@
         if (idx !== -1) {
           const old = state.purchases[idx];
           const oldPaid = parseFloat(old.paid) || 0;
-          // عكس الكمية والخصم القديم
-          applyStockDelta(old.items || [], -1);
+          const sig = arr => JSON.stringify((arr || []).map(x => [String(x.prodId), x.unit, Number(parseFloat(x.qty) || 0)]).sort());
+          if (sig(old.items) !== sig(items)) {
+            applyStockDelta(old.items || [], -1);
+            applyStockDelta(items, +1);
+          }
           setBalance(getBalance() + oldPaid);
-          // تطبيق الكمية والخصم الجديد
-          applyStockDelta(items, +1);
           setBalance(getBalance() - paid);
-          // تحديث سعر الشراء في كارت الصنف إذا تغير
           items.forEach(it => {
             const pi = state.products.findIndex(p => String(p.id) === String(it.prodId));
             if (pi !== -1 && it.unitCost > 0) {
@@ -2348,7 +2530,7 @@
         }
       }
 
-      const code = 'P-' + Math.floor(10000 + Math.random() * 90000);
+      const code = nextSeq('pur');
       const iso = todayISO();
       const pur = {
         id: 'pur_' + Date.now(),
@@ -2364,7 +2546,6 @@
         dateStr: new Date().toLocaleDateString('ar-EG') + ' ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
       };
 
-      // زيادة المخزون وتحديث تكلفة الكرتونة
       applyStockDelta(items, +1);
       items.forEach(it => {
         const pi = state.products.findIndex(p => String(p.id) === String(it.prodId));
@@ -2451,7 +2632,7 @@
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
           <div class="flex justify-between items-start">
             <div>
-              <p class="font-bold text-sm text-slate-900">${pur.supplier} <span class="text-[11px] text-indigo-700 font-extrabold">#${pur.code}</span></p>
+              <p class="font-bold text-sm text-slate-900">${esc(pur.supplier)} <span class="text-[11px] text-indigo-700 font-extrabold">#${pur.code}</span></p>
               <p class="text-[11px] text-slate-500">${pur.dateStr || ''} ${pur.supplierRef ? '• مرجع: ' + pur.supplierRef : ''}</p>
             </div>
             <span class="font-extrabold text-sm text-indigo-900 bg-indigo-100 px-2.5 py-0.5 rounded-lg">${Number(pur.grandTotal || 0).toFixed(2)} ج.م</span>
@@ -2492,7 +2673,7 @@
 
       document.getElementById('pmItemsBody').innerHTML = (pur.items || []).map(it => `
         <tr>
-          <td class="border border-slate-300 p-1.5">${it.name}</td>
+          <td class="border border-slate-300 p-1.5">${esc(it.name)}</td>
           <td class="border border-slate-300 p-1.5 text-center">${it.qty} ${it.unit === 'carton' ? 'كرتونة' : 'علبة'}</td>
           <td class="border border-slate-300 p-1.5 text-center">${Number(it.unitCost).toFixed(2)}</td>
           <td class="border border-slate-300 p-1.5 text-center font-bold">${Number(it.lineTotal || (it.qty * it.unitCost)).toFixed(2)}</td>
@@ -2500,10 +2681,36 @@
       `).join('');
 
       document.getElementById('pmEditBtn').onclick = () => startEditPurchase(pur.id);
+      const payBox = document.getElementById('pmPayBox');
+      if (payBox) {
+        document.getElementById('pmPayAmt').value = '';
+        payBox.classList.toggle('hidden', !((parseFloat(pur.remaining) || 0) > 0));
+      }
 
       const m = document.getElementById('purModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+    }
+
+    async function payPurchaseRemaining() {
+      if (!currentModalPur) return;
+      const pur = state.purchases.find(x => String(x.id) === String(currentModalPur.id));
+      if (!pur) return;
+      const rem = parseFloat(pur.remaining) || 0;
+      let amt = parseFloat(document.getElementById('pmPayAmt').value);
+      if (isNaN(amt) || amt <= 0) return alert('أدخل مبلغ سداد صحيح.');
+      if (rem <= 0) return alert('لا يوجد آجل على هذه الفاتورة.');
+      if (amt > rem) amt = rem;
+      amt = Number(amt.toFixed(2));
+      pur.paid = Number(((parseFloat(pur.paid) || 0) + amt).toFixed(2));
+      pur.remaining = Number((rem - amt).toFixed(2));
+      setBalance(getBalance() - amt);
+      logLedger('purchase', `سداد آجل فاتورة شراء #${pur.code} - ${pur.supplier}`, amt, todayISO());
+      await pushCloudState();
+      renderPurHistory();
+      if (typeof renderSupplierSettlements === 'function') renderSupplierSettlements();
+      if (activePageName === 'finance') renderFinance();
+      openPurModal(pur.id);
     }
 
     function closePurModal() {
@@ -2518,7 +2725,7 @@
       const pur = currentModalPur;
       const rows = (pur.items || []).map(it => `
         <tr>
-          <td style="border:1px solid #cbd5e1;padding:6px;">${it.name}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${esc(it.name)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${it.qty} ${it.unit === 'carton' ? 'كرتونة' : 'علبة'}</td>
           <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${Number(it.unitCost).toFixed(2)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:bold;">${Number(it.lineTotal || (it.qty * it.unitCost)).toFixed(2)}</td>
@@ -2531,7 +2738,7 @@
         <body>
           <div class="noprint" style="margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 14px;font-weight:bold;">طباعة</button></div>
           <h3 style="text-align:center;margin:0;">فاتورة مشتريات / توريد مخزن #${pur.code}</h3>
-          <p style="font-size:13px;"><strong>المورد / الشركة:</strong> ${pur.supplier} | <strong>رقم المورد:</strong> ${pur.supplierRef || '-'}<br>
+          <p style="font-size:13px;"><strong>المورد / الشركة:</strong> ${esc(pur.supplier)} | <strong>رقم المورد:</strong> ${pur.supplierRef || '-'}<br>
           <strong>التاريخ:</strong> ${pur.dateStr || ''}</p>
           <table><thead><tr style="background:#eef2ff;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">الصنف</th><th style="border:1px solid #cbd5e1;padding:6px;">الكمية</th><th style="border:1px solid #cbd5e1;padding:6px;">سعر الشراء</th><th style="border:1px solid #cbd5e1;padding:6px;">الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
           <p style="font-size:14px;font-weight:bold;">الإجمالي: ${Number(pur.grandTotal || 0).toFixed(2)} ج.م | المدفوع: ${Number(pur.paid || 0).toFixed(2)} ج.م | الآجل: ${Number(pur.remaining || 0).toFixed(2)} ج.م</p>
@@ -2554,7 +2761,7 @@
         return;
       }
       sel.innerHTML = '<option value="">-- اختر التاجر --</option>' +
-        state.merchants.map(m => `<option value="${m.id}">${m.name}${m.area ? ' - ' + m.area : ''}</option>`).join('');
+        state.merchants.map(m => `<option value="${m.id}">${esc(m.name)}${m.area ? ' - ' + esc(m.area) : ''}</option>`).join('');
       if (prevVal && state.merchants.some(m => String(m.id) === String(prevVal))) {
         sel.value = prevVal;
       }
@@ -2583,7 +2790,7 @@
         return `
           <div class="flex justify-between items-center bg-white p-2 rounded-lg border text-xs">
             <div>
-              <span class="font-bold">${p.name}</span>
+              <span class="font-bold">${esc(p.name)}</span>
               <span class="block text-[11px] text-slate-500">${p.stockBoxes} علبة • ${price.toFixed(2)} ج.م</span>
             </div>
             <button type="button" onclick="addDraftProduct('${p.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold">+</button>
@@ -2709,7 +2916,7 @@
         return `
           <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2 text-xs">
             <div class="flex justify-between items-center">
-              <span class="font-bold">${item.name}</span>
+              <span class="font-bold">${esc(item.name)}</span>
               <button type="button" onclick="removeDraftItem('${item.uid}')" class="text-rose-600 font-bold">✕</button>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
@@ -2733,9 +2940,29 @@
         if (i !== -1) {
           const upc = parseFloat(state.products[i].upc) || (parseFloat(it.upc) || 6);
           const boxes = it.unit === 'carton' ? (parseFloat(it.qty) || 0) * upc : (parseFloat(it.qty) || 0);
-          state.products[i].stockBoxes = Number(Math.max(0, (parseFloat(state.products[i].stockBoxes) || 0) + (sign * boxes)).toFixed(2));
+          state.products[i].stockBoxes = Number(((parseFloat(state.products[i].stockBoxes) || 0) + (sign * boxes)).toFixed(2));
         }
       });
+    }
+
+    function stockShortages(items, oldItems) {
+      const need = {};
+      const toBoxes = it => {
+        const p = state.products.find(x => String(x.id) === String(it.prodId));
+        const upc = parseFloat(p && p.upc) || parseFloat(it.upc) || 6;
+        return it.unit === 'carton' ? (parseFloat(it.qty) || 0) * upc : (parseFloat(it.qty) || 0);
+      };
+      items.forEach(it => { need[it.prodId] = (need[it.prodId] || 0) + toBoxes(it); });
+      const give = {};
+      (oldItems || []).forEach(it => { give[it.prodId] = (give[it.prodId] || 0) + toBoxes(it); });
+      const res = [];
+      Object.keys(need).forEach(id => {
+        const p = state.products.find(x => String(x.id) === String(id));
+        if (!p) return;
+        const avail = (parseFloat(p.stockBoxes) || 0) + (give[id] || 0);
+        if (need[id] > avail + 0.0001) res.push(`${p.name}: المتاح ${avail} علبة والمطلوب ${need[id]} علبة`);
+      });
+      return res;
     }
 
     function calcProfit(items) {
@@ -2779,6 +3006,10 @@
 
       const editId = document.getElementById('editingInvId').value;
 
+      const oldForCheck = editId ? ((state.invoices.find(x => String(x.id) === String(editId)) || {}).items || []) : [];
+      const short = stockShortages(items, oldForCheck);
+      if (short.length && !confirm('تنبيه: الكمية أكبر من المتاح في المخزن:\n' + short.join('\n') + '\n\nهل تريد المتابعة؟')) return;
+
       if (editId) {
         const i = state.invoices.findIndex(x => String(x.id) === String(editId));
         if (i !== -1) {
@@ -2802,12 +3033,11 @@
         }
       }
 
-      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const code = nextSeq('inv');
       const iso = todayISO();
-      const nextVisit = plusDaysISO(iso, 7);
-
+      recordMerchantVisit(merch.id, iso, true);
       const mi = state.merchants.findIndex(m => String(m.id) === String(merch.id));
-      if (mi !== -1) state.merchants[mi].nextVisit = nextVisit;
+      const nextVisit = (mi !== -1 && state.merchants[mi].nextVisit) ? state.merchants[mi].nextVisit : plusDaysISO(iso, 7);
 
       const inv = {
         id: 'inv_' + Date.now(),
@@ -2896,7 +3126,7 @@
       const fStatus = document.getElementById('invFilterStatus')?.value || 'all';
 
       const filtered = state.invoices.filter(inv => {
-        if (fText && !((inv.merchName || '').toLowerCase().includes(fText) || String(inv.code || '').includes(fText))) return false;
+        if (fText && !((inv.merchName || '').toLowerCase().includes(fText) || (inv.merchPhone || '').includes(fText) || (inv.merchArea || '').toLowerCase().includes(fText) || String(inv.code || '').includes(fText))) return false;
         if (fDate && (inv.iso || '') !== fDate) return false;
         if (fStatus === 'credit' && (parseFloat(inv.remaining) || 0) <= 0) return false;
         if (fStatus === 'paid' && (parseFloat(inv.remaining) || 0) > 0) return false;
@@ -2913,7 +3143,7 @@
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
           <div class="flex justify-between items-start">
             <div>
-              <p class="font-bold text-sm text-slate-900">${inv.merchName} <span class="text-[11px] text-slate-400">#${inv.code}</span></p>
+              <p class="font-bold text-sm text-slate-900">${esc(inv.merchName)} <span class="text-[11px] text-slate-400">#${inv.code}</span></p>
               <p class="text-[11px] text-slate-500">${inv.dateStr || ''}</p>
             </div>
             <span class="font-extrabold text-sm text-blue-900 bg-blue-100 px-2.5 py-0.5 rounded-lg">${Number(inv.grandTotal || 0).toFixed(2)} ج.م</span>
@@ -2961,7 +3191,7 @@
 
       document.getElementById('mItemsBody').innerHTML = (inv.items || []).map(it => `
         <tr>
-          <td class="border border-slate-800 p-1.5 font-bold">${it.name}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${esc(it.name)}</td>
           <td class="border border-slate-800 p-1.5 text-center">${it.qty} ${it.unit === 'carton' ? 'كرتونة' : 'علبة'}</td>
           <td class="border border-slate-800 p-1.5 text-center">${Number(it.unitPrice).toFixed(2)}</td>
           <td class="border border-slate-800 p-1.5 text-center font-extrabold">${Number(it.lineTotal || (it.qty * it.unitPrice)).toFixed(2)}</td>
@@ -3030,7 +3260,7 @@
       const subVal = Number(inv.subTotal || ((Number(inv.grandTotal) || 0) + discVal));
       const rows = (inv.items || []).map(it => `
         <tr>
-          <td style="border:1px solid #0f172a;padding:6px;">${it.name}</td>
+          <td style="border:1px solid #0f172a;padding:6px;">${esc(it.name)}</td>
           <td style="border:1px solid #0f172a;padding:6px;text-align:center;">${it.qty} ${it.unit === 'carton' ? 'كرتونة' : 'علبة'}</td>
           <td style="border:1px solid #0f172a;padding:6px;text-align:center;">${Number(it.unitPrice).toFixed(2)}</td>
           <td style="border:1px solid #0f172a;padding:6px;text-align:center;font-weight:bold;">${Number(it.lineTotal || (it.qty * it.unitPrice)).toFixed(2)}</td>
@@ -3055,7 +3285,7 @@
             <tbody>
               <tr>
                 <td style="border:1px solid #0f172a;padding:6px;background:#f8fafc;font-weight:bold;">التاجر</td>
-                <td style="border:1px solid #0f172a;padding:6px;">${inv.merchName}</td>
+                <td style="border:1px solid #0f172a;padding:6px;">${esc(inv.merchName)}</td>
                 <td style="border:1px solid #0f172a;padding:6px;background:#f8fafc;font-weight:bold;">المنطقة</td>
                 <td style="border:1px solid #0f172a;padding:6px;">${inv.merchArea || '-'}</td>
               </tr>
@@ -3116,7 +3346,7 @@
         const line = Number(it.lineTotal || ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0))).toFixed(2);
         return `
           <tr>
-            <td style="border:1px solid #0f172a;padding:6px 5px;text-align:right;font-weight:700;color:#0f172a;line-height:1.35;">${it.name}</td>
+            <td style="border:1px solid #0f172a;padding:6px 5px;text-align:right;font-weight:700;color:#0f172a;line-height:1.35;">${esc(it.name)}</td>
             <td style="border:1px solid #0f172a;padding:6px 4px;text-align:center;color:#0f172a;white-space:nowrap;">${it.qty} ${it.unit === 'carton' ? 'كرتونة' : 'علبة'}</td>
             <td style="border:1px solid #0f172a;padding:6px 4px;text-align:center;color:#0f172a;white-space:nowrap;">${Number(it.unitPrice).toFixed(2)}</td>
             <td style="border:1px solid #0f172a;padding:6px 5px;text-align:center;font-weight:800;color:#0f172a;white-space:nowrap;">${line}</td>
@@ -3239,7 +3469,6 @@
         const cardEl = document.getElementById('receiptCardBox');
 
         if (typeof html2canvas === 'function' && cardEl) {
-          // scale 1.5 يقلل زمن المعالجة وحجم الـ PNG لأكثر من النصف مع وضوح ممتاز للطباعة والمشاركة
           const canvas = await html2canvas(cardEl, {
             scale: 1.5,
             backgroundColor: '#ffffff',
@@ -3345,7 +3574,6 @@
 
       const fileName = `receipt_${lastGeneratedReceiptCode || 'invoice'}.png`;
 
-      // مشاركة ملف الصورة مباشرة عبر قائمة المشاركة بدون تنزيل إجباري يُخرجك من التطبيق
       if (currentBlob && typeof File !== 'undefined' && navigator.share) {
         const file = new File([currentBlob], fileName, { type: 'image/png' });
         const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
@@ -3362,7 +3590,6 @@
         }
       }
 
-      // إذا لم تكن مشاركة الملفات مدعومة: ننسخ الصورة للحافظة إن أمكن، ونفتح شات واتساب العميل فقط لو يوجد رقم هاتف
       await copyImageToClipboardIfSupported(currentBlob);
       const merch = inv ? state.merchants.find(m => String(m.id) === String(inv.merchId)) : null;
       const phone = normalizeWaPhone((inv && inv.merchPhone) || (merch && merch.phone) || '');
@@ -3435,7 +3662,6 @@
       const imgEl = document.getElementById('receiptPreviewImg');
       if (imgEl && dataUrl) imgEl.src = dataUrl;
 
-      // 1) أولاً: محاولة مشاركة ملف الصورة مباشرة عبر قائمة المشاركة (تعمل على أغلب هواتف أندرويد/آيفون والمتصفحات الحديثة)
       if (blob && typeof File !== 'undefined' && navigator.share) {
         const file = new File([blob], fileName, { type: 'image/png' });
         const canShareFile = !navigator.canShare || navigator.canShare({ files: [file] });
@@ -3444,13 +3670,11 @@
             await navigator.share({ files: [file] });
             return;
           } catch (err) {
-            // إذا ألغى المستخدم المشاركة أو فشل لأي سبب، لا نُخرجه من البرنامج بل نعرض المعاينة بأمان
             if (err && err.name === 'AbortError') return;
           }
         }
       }
 
-      // 2) ثانياً: نسخ الصورة للحافظة إن أمكن، وعرض نافذة المعاينة مع أزرار واضحة (مشاركة / حفظ PNG) دون إجبار التنزيل أو الخروج
       const copied = await copyImageToClipboardIfSupported(blob);
       document.getElementById('downloadReceiptImgBtn').onclick = () => downloadLastReceiptImage();
       document.getElementById('shareReceiptImgBtn').onclick = () => shareLastReceiptImage(inv);
@@ -3481,6 +3705,74 @@
       await pushCloudState();
       document.getElementById('balAdjInput').value = '';
       renderFinance();
+    }
+
+    async function settleSupplierCredit(supplierName, rawAmt) {
+      let toPay = parseFloat(rawAmt);
+      if (isNaN(toPay) || toPay <= 0) return alert('أدخل مبلغ سداد صحيح.');
+      const creditPurs = state.purchases
+        .filter(p => (p.supplier || '').trim() === supplierName && (parseFloat(p.remaining) || 0) > 0)
+        .reverse();
+      const available = creditPurs.reduce((s, p) => s + (parseFloat(p.remaining) || 0), 0);
+      if (available <= 0) return alert('لا يوجد آجل مستحق لهذا المورد.');
+      if (toPay > available) toPay = Number(available.toFixed(2));
+
+      let left = toPay;
+      for (const pur of creditPurs) {
+        if (left <= 0) break;
+        const rem = parseFloat(pur.remaining) || 0;
+        const take = Math.min(rem, left);
+        pur.paid = Number(((parseFloat(pur.paid) || 0) + take).toFixed(2));
+        pur.remaining = Number((rem - take).toFixed(2));
+        left = Number((left - take).toFixed(2));
+      }
+
+      setBalance(getBalance() - toPay);
+      logLedger('purchase', `سداد آجل للمورد: ${supplierName}`, toPay, todayISO());
+      await pushCloudState();
+      renderPurHistory();
+      renderFinance();
+    }
+
+    function renderSupplierSettlements() {
+      const box = document.getElementById('supplierBalancesList');
+      const badge = document.getElementById('suppCreditBadge');
+      if (!box || !badge) return;
+
+      const bySupp = {};
+      state.purchases.forEach(p => {
+        const rem = parseFloat(p.remaining) || 0;
+        if (rem > 0) {
+          const name = (p.supplier || 'مورد').trim();
+          bySupp[name] = (bySupp[name] || 0) + rem;
+        }
+      });
+
+      const entries = Object.entries(bySupp);
+      const totalSuppRem = entries.reduce((s, [, v]) => s + v, 0);
+      badge.textContent = `${totalSuppRem.toFixed(2)} ج.م`;
+
+      if (!entries.length) {
+        box.innerHTML = '<p class="text-center text-xs text-slate-400 py-2">لا يوجد رصيد آجل مستحق للموردين حالياً</p>';
+        return;
+      }
+
+      box.innerHTML = entries.map(([name, rem]) => {
+        const safeId = encodeURIComponent(name);
+        return `
+          <div class="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200 space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-slate-900">${name}</span>
+              <span class="font-extrabold text-rose-700">متبقي: ${rem.toFixed(2)} ج.م</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input type="number" min="0.01" step="0.01" id="suppPayAmt_${safeId}" placeholder="مبلغ السداد..." class="flex-1 p-1.5 border border-amber-300 rounded-lg bg-white text-xs font-bold">
+              <button type="button" onclick="document.getElementById('suppPayAmt_${safeId}').value='${rem.toFixed(2)}'" class="bg-slate-200 text-slate-800 px-2 py-1.5 rounded-lg text-[10px] font-bold">الكل</button>
+              <button type="button" onclick="settleSupplierCredit(decodeURIComponent('${safeId}'), document.getElementById('suppPayAmt_${safeId}').value)" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold">سداد من النقدي</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     async function submitExpense(e) {
@@ -3530,7 +3822,7 @@
       listBox.innerHTML = state.expenses.map(ex => `
         <div class="flex justify-between items-center bg-rose-50/70 p-2.5 rounded-xl border border-rose-200 text-xs">
           <div>
-            <p class="font-bold text-slate-900">${ex.title}</p>
+            <p class="font-bold text-slate-900">${esc(ex.title)}</p>
             <p class="text-[10px] text-slate-500">${ex.timeStr || ex.iso || ''}</p>
           </div>
           <div class="flex items-center gap-2">
@@ -3617,39 +3909,317 @@
       document.getElementById('finSupplierCreditVal').textContent = `${supplierCredit.toFixed(2)} ج.م`;
       document.getElementById('finTodaySalesVal').textContent = `${todayCollected.toFixed(2)} ج.م`;
       document.getElementById('finExpensesVal').textContent = `${expenses.toFixed(2)} ج.م`;
-      document.getElementById('finProfitVal').textContent = `${grossProfit.toFixed(2)} ج.م`;
 
-      renderExpensesHistory();
+      const pEl = document.getElementById('finProfitVal');
+      pEl.textContent = `${grossProfit.toFixed(2)} ج.م`;
+      pEl.className = `text-sm font-extrabold mt-1 ${grossProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
 
       renderDailySummary();
+      renderSupplierSettlements();
+      renderExpensesHistory();
 
-      const box = document.getElementById('ledgerList');
+      const lBox = document.getElementById('ledgerList');
       if (!state.ledger.length) {
-        box.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">لا توجد حركات</p>';
+        lBox.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">لا توجد حركات</p>';
         return;
       }
-      box.innerHTML = state.ledger.map(x => {
-        const plus = x.kind === 'sale' || (x.kind === 'adjust' && x.title.includes('إضافة'));
+      lBox.innerHTML = state.ledger.slice(0, 50).map(lg => {
+        const isOut = lg.kind === 'expense' || lg.kind === 'refund' || lg.kind === 'purchase';
         return `
           <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border text-xs">
-            <div><p class="font-bold">${x.title}</p><p class="text-[10px] text-slate-500">${x.time || ''}</p></div>
-            <span class="font-bold ${plus ? 'text-emerald-700' : 'text-rose-700'}">${plus ? '+' : '-'}${Number(x.amount).toFixed(2)} ج.م</span>
+            <div>
+              <p class="font-bold text-slate-800">${esc(lg.title)}</p>
+              <p class="text-[10px] text-slate-400">${lg.time || ''}</p>
+            </div>
+            <span class="font-extrabold ${isOut ? 'text-rose-700' : 'text-emerald-700'}">${isOut ? '-' : '+'}${Number(lg.amount || 0).toFixed(2)} ج.م</span>
           </div>
         `;
       }).join('');
     }
 
     (async function boot() {
-      const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-      if (savedSession && savedSession.ukey) {
-        currentUserKey = savedSession.ukey;
-        currentUsername = savedSession.username || savedSession.ukey;
-        const localSaved = loadLocalState(currentUserKey);
-        if (localSaved) state = localSaved;
-        enterApp();
-        await pullCloudState(true);
-      }
+      try {
+        const rawSess = localStorage.getItem(SESSION_KEY);
+        if (rawSess) {
+          const sess = JSON.parse(rawSess);
+          if (sess && sess.ukey) {
+            currentUserKey = sess.ukey;
+            currentUsername = sess.username || sess.ukey;
+            const localSaved = loadLocalState(currentUserKey);
+            if (localSaved) state = localSaved;
+
+            if (isCloudConfigured()) {
+              try {
+                const remoteRaw = await cloudGet(`accounts/${currentUserKey}/data`);
+                if (remoteRaw) {
+                  const normRemote = normalizeStateObject(remoteRaw);
+                  if (!hasRichData(normRemote) && hasRichData(state)) {
+                    await pushCloudState();
+                  } else if ((normRemote.updatedAt || 0) >= (state.updatedAt || 0)) {
+                    state = normRemote;
+                    saveLocalState();
+                  }
+                } else if (hasRichData(state)) {
+                  await pushCloudState();
+                }
+              } catch (e) {}
+            }
+            enterApp();
+            return;
+          }
+        }
+      } catch (e) {}
+      document.getElementById('authScreen').classList.remove('hidden');
     })();
+  
+    // ================= PHASE A: tools =================
+    function nextSeq(kind) {
+      state.seq = state.seq || {};
+      const list = kind === 'inv' ? state.invoices : state.purchases;
+      state.seq[kind] = Math.max(Number(state.seq[kind]) || 0, list.length) + 1;
+      return (kind === 'inv' ? 'S-' : 'P-') + String(state.seq[kind]).padStart(4, '0');
+    }
+
+    const F2 = n => Number(n || 0).toFixed(2);
+    const dayDiff = iso => Math.max(0, Math.round((new Date(todayISO() + 'T12:00:00') - new Date((iso || todayISO()) + 'T12:00:00')) / 86400000));
+    let toolsTab = 'reports', repPeriod = 30, retMerch = '', retInv = '';
+
+    function openTools(tab) {
+      toolsTab = tab || toolsTab;
+      const m = document.getElementById('toolsModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      renderTools();
+    }
+    function closeTools() {
+      const m = document.getElementById('toolsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      updateToolsBadge();
+    }
+    function renderTools() {
+      const tabs = [['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات']];
+      document.getElementById('toolsTabs').innerHTML = tabs.map(([k, l]) =>
+        `<button type="button" onclick="openTools('${k}')" class="px-3 py-1.5 rounded-lg whitespace-nowrap ${toolsTab === k ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'}">${l}</button>`).join('');
+      const fn = { reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash }[toolsTab];
+      document.getElementById('toolsBody').innerHTML = fn();
+    }
+
+    // ---- reports ----
+    function setRepPeriod(d) { repPeriod = d; renderTools(); }
+    function repSum(from, to) {
+      const invs = state.invoices.filter(x => x.iso >= from && x.iso <= to);
+      const exp = state.expenses.filter(x => x.iso >= from && x.iso <= to).reduce((s, x) => s + (parseFloat(x.amount) || 0), 0);
+      const pur = state.purchases.filter(x => x.iso >= from && x.iso <= to).reduce((s, x) => s + (parseFloat(x.grandTotal) || 0), 0);
+      return {
+        invs, exp, pur, count: invs.length,
+        sales: invs.reduce((s, x) => s + (parseFloat(x.grandTotal) || 0), 0),
+        paid: invs.reduce((s, x) => s + (parseFloat(x.paid) || 0), 0),
+        profit: invs.reduce((s, x) => s + (parseFloat(x.profit) || 0), 0)
+      };
+    }
+    function shiftISO(days) { const d = new Date(); d.setDate(d.getDate() - days); return localISO(d); }
+    function tReports() {
+      const to = todayISO(), from = shiftISO(repPeriod - 1);
+      const pTo = shiftISO(repPeriod), pFrom = shiftISO(repPeriod * 2 - 1);
+      const c = repSum(from, to), p = repSum(pFrom, pTo);
+      const net = c.profit - c.exp, pnet = p.profit - p.exp;
+      const cmp = (a, b) => b === 0 ? '' : `<span class="${a >= b ? 'text-emerald-600' : 'text-rose-600'}">${a >= b ? '▲' : '▼'} ${Math.abs(((a - b) / Math.abs(b)) * 100).toFixed(0)}%</span>`;
+      const prod = {}, mer = {};
+      c.invs.forEach(inv => {
+        mer[inv.merchName] = (mer[inv.merchName] || 0) + (parseFloat(inv.grandTotal) || 0);
+        (inv.items || []).forEach(it => {
+          const v = (parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0);
+          const o = prod[it.name] || (prod[it.name] = { v: 0, q: 0 }); o.v += v; o.q += parseFloat(it.qty) || 0;
+        });
+      });
+      const top = (obj, f) => Object.entries(obj).sort((a, b) => f(b[1]) - f(a[1])).slice(0, 5);
+      const row = (l, v, extra = '') => `<div class="flex justify-between bg-slate-50 rounded-lg px-2.5 py-2 font-bold"><span>${l}</span><span>${v} ${extra}</span></div>`;
+      return `
+        <div class="flex gap-1">${[[7, 'أسبوع'], [30, 'شهر'], [365, 'سنة']].map(([d, l]) => `<button type="button" onclick="setRepPeriod(${d})" class="flex-1 py-1.5 rounded-lg font-bold ${repPeriod === d ? 'bg-slate-900 text-white' : 'bg-slate-100'}">${l}</button>`).join('')}</div>
+        <p class="text-[10px] text-slate-500">من ${from} إلى ${to} (المقارنة بالفترة السابقة)</p>
+        ${row('عدد الفواتير', c.count)}
+        ${row('المبيعات', F2(c.sales) + ' ج.م', cmp(c.sales, p.sales))}
+        ${row('المحصّل', F2(c.paid) + ' ج.م')}
+        ${row('إجمالي الربح', F2(c.profit) + ' ج.م', cmp(c.profit, p.profit))}
+        ${row('المصاريف', F2(c.exp) + ' ج.م')}
+        ${row('<b>صافي الربح</b>', '<b>' + F2(net) + ' ج.م</b>', cmp(net, pnet))}
+        ${row('المشتريات', F2(c.pur) + ' ج.م')}
+        <p class="font-extrabold pt-1">أكثر الأصناف مبيعاً</p>
+        ${top(prod, o => o.v).map(([n, o]) => row(esc(n), F2(o.v) + ' ج.م')).join('') || '<p class="text-slate-400">لا بيانات</p>'}
+        <p class="font-extrabold pt-1">أكثر التجار شراءً</p>
+        ${top(mer, v => v).map(([n, v]) => row(esc(n), F2(v) + ' ج.م')).join('') || '<p class="text-slate-400">لا بيانات</p>'}`;
+    }
+
+    // ---- aging + statement ----
+    function agingData() {
+      const out = [];
+      state.merchants.forEach(m => {
+        const invs = state.invoices.filter(i => String(i.merchId) === String(m.id) && (parseFloat(i.remaining) || 0) > 0);
+        if (!invs.length) return;
+        const b = { a: 0, b: 0, c: 0 };
+        invs.forEach(i => { const d = dayDiff(i.iso), r = parseFloat(i.remaining) || 0; if (d <= 30) b.a += r; else if (d <= 60) b.b += r; else b.c += r; });
+        out.push({ m, total: b.a + b.b + b.c, ...b });
+      });
+      return out.sort((x, y) => (y.c - x.c) || (y.total - x.total));
+    }
+    function tAging() {
+      const d = agingData();
+      if (!d.length) return '<p class="text-center text-slate-400 py-4">لا يوجد آجل عند التجار</p>';
+      return `<p class="text-[10px] text-slate-500">مرتبين بالأقدم دَيناً ثم الأكبر. الأعمدة: 0-30 / 31-60 / +60 يوم</p>` + d.map(x => `
+        <div class="border rounded-xl p-2.5 ${x.c > 0 ? 'border-rose-300 bg-rose-50' : 'bg-slate-50'}">
+          <div class="flex justify-between font-extrabold"><span>${esc(x.m.name)}</span><span class="text-rose-700">${F2(x.total)} ج.م</span></div>
+          <div class="grid grid-cols-3 gap-1 text-[10px] text-center my-1.5 font-bold"><span class="bg-white rounded p-1">${F2(x.a)}</span><span class="bg-amber-100 rounded p-1">${F2(x.b)}</span><span class="bg-rose-200 rounded p-1">${F2(x.c)}</span></div>
+          <button type="button" onclick="sendStatement('${x.m.id}')" class="w-full bg-emerald-600 text-white py-1.5 rounded-lg font-bold">إرسال كشف حساب واتساب</button>
+        </div>`).join('');
+    }
+    function sendStatement(id) {
+      const m = state.merchants.find(x => String(x.id) === String(id));
+      if (!m) return;
+      const invs = state.invoices.filter(i => String(i.merchId) === String(id)).slice().reverse();
+      let tp = 0, tr = 0;
+      const lines = invs.map(i => { tp += parseFloat(i.paid) || 0; tr += parseFloat(i.remaining) || 0; return `${i.iso} #${i.code}: ${F2(i.grandTotal)} | مدفوع ${F2(i.paid)} | آجل ${F2(i.remaining)}`; });
+      const txt = `كشف حساب - ${m.name}\n${'-'.repeat(22)}\n${lines.join('\n')}\n${'-'.repeat(22)}\nإجمالي المدفوع: ${F2(tp)} ج.م\nالمتبقي عليكم: ${F2(tr)} ج.م\nشكراً لتعاملكم`;
+      let ph = String(m.phone || '').replace(/\D/g, '');
+      if (ph.startsWith('0')) ph = '20' + ph.slice(1);
+      window.open(`https://wa.me/${ph}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    // ---- low stock ----
+    function lowStock() {
+      return state.products.filter(p => {
+        const min = parseFloat(p.minAlertCartons) || 0, upc = parseFloat(p.upc) || 6;
+        return min > 0 && (parseFloat(p.stockBoxes) || 0) / upc <= min;
+      });
+    }
+    function tStock() {
+      const l = lowStock();
+      if (!l.length) return '<p class="text-center text-slate-400 py-4">لا توجد أصناف تحت حد التنبيه ✅<br><span class="text-[10px]">(حدد حد التنبيه بالكراتين من تعديل الصنف)</span></p>';
+      return l.map(p => `<div class="flex justify-between bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2 font-bold"><span>${esc(p.name)}</span><span class="text-rose-700">${F2((parseFloat(p.stockBoxes) || 0) / (parseFloat(p.upc) || 6))} كرتونة (الحد ${p.minAlertCartons})</span></div>`).join('');
+    }
+    function updateToolsBadge() {
+      const b = document.getElementById('toolsBadge');
+      if (!b) return;
+      const n = lowStock().length + agingData().filter(x => x.c > 0).length;
+      b.textContent = n; b.classList.toggle('hidden', n === 0);
+    }
+    const _rhdA = renderHomeDashboard;
+    renderHomeDashboard = function () { _rhdA.apply(this, arguments); try { updateToolsBadge(); } catch (e) {} };
+
+    // ---- sales returns ----
+    function tReturns() {
+      const merchOpts = state.merchants.map(m => `<option value="${m.id}" ${String(m.id) === String(retMerch) ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+      const invs = state.invoices.filter(i => String(i.merchId) === String(retMerch));
+      const invOpts = invs.map(i => `<option value="${i.id}" ${String(i.id) === String(retInv) ? 'selected' : ''}>#${i.code} - ${i.iso} - ${F2(i.grandTotal)}</option>`).join('');
+      const inv = invs.find(i => String(i.id) === String(retInv));
+      let items = '';
+      if (inv) items = (inv.items || []).map((it, k) => {
+        const max = Number(((parseFloat(it.qty) || 0) - (parseFloat(it.retQty) || 0)).toFixed(2));
+        return `<div class="flex items-center gap-2 bg-slate-50 rounded-lg p-2"><span class="flex-1 font-bold">${esc(it.name)} <span class="text-slate-400">(${it.unit === 'carton' ? 'كرتونة' : 'علبة'} - متاح ${max})</span></span><input type="number" min="0" max="${max}" step="0.01" id="ret_${k}" placeholder="0" class="w-20 p-1.5 border rounded-lg text-center font-bold"></div>`;
+      }).join('') + `<button type="button" onclick="submitReturn()" class="w-full bg-rose-600 text-white py-2.5 rounded-xl font-extrabold">تسجيل المرتجع</button>`;
+      const hist = state.returns.slice(0, 8).map(r => `<div class="flex justify-between bg-slate-50 rounded-lg px-2.5 py-1.5 font-bold"><span>${esc(r.merchName)} #${r.code}</span><span class="text-rose-700">${F2(r.amount)}</span></div>`).join('');
+      return `<select onchange="retMerch=this.value;retInv='';renderTools()" class="w-full p-2 border rounded-lg font-bold"><option value="">اختر التاجر...</option>${merchOpts}</select>
+        ${retMerch ? `<select onchange="retInv=this.value;renderTools()" class="w-full p-2 border rounded-lg font-bold"><option value="">اختر الفاتورة...</option>${invOpts}</select>` : ''}
+        ${items}
+        <p class="font-extrabold pt-1">آخر المرتجعات</p>${hist || '<p class="text-slate-400">لا يوجد</p>'}`;
+    }
+    async function submitReturn() {
+      const inv = state.invoices.find(i => String(i.id) === String(retInv));
+      if (!inv) return;
+      const ret = [];
+      (inv.items || []).forEach((it, k) => {
+        const q = parseFloat(document.getElementById('ret_' + k).value) || 0;
+        const max = (parseFloat(it.qty) || 0) - (parseFloat(it.retQty) || 0);
+        if (q > 0) ret.push({ k, q: Math.min(q, max), it });
+      });
+      if (!ret.length) return alert('اكتب كمية مرتجعة لصنف واحد على الأقل.');
+      const lines = (inv.items || []).reduce((s, it) => s + (parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0), 0);
+      const ratio = lines > 0 ? (parseFloat(inv.grandTotal) || 0) / lines : 1;
+      const amount = Number(ret.reduce((s, r) => s + r.q * (parseFloat(r.it.unitPrice) || 0), 0) * ratio).toFixed(2) * 1;
+      if (!confirm(`مرتجع بقيمة ${F2(amount)} ج.م. يُخصم أولاً من آجل الفاتورة والباقي يُرد نقداً. متابعة؟`)) return;
+      applyStockDelta(ret.map(r => ({ ...r.it, qty: r.q })), +1);
+      const credit = Math.min(parseFloat(inv.remaining) || 0, amount), cash = Number((amount - credit).toFixed(2));
+      inv.remaining = Number(((parseFloat(inv.remaining) || 0) - credit).toFixed(2));
+      inv.returnedAmt = Number(((parseFloat(inv.returnedAmt) || 0) + amount).toFixed(2));
+      const g = parseFloat(inv.grandTotal) || 0;
+      if (g > 0) inv.profit = Number(((parseFloat(inv.profit) || 0) * (1 - amount / g)).toFixed(2));
+      inv.grandTotal = Number((g - amount).toFixed(2));
+      ret.forEach(r => { inv.items[r.k].retQty = Number(((parseFloat(inv.items[r.k].retQty) || 0) + r.q).toFixed(2)); });
+      if (cash > 0) { setBalance(getBalance() - cash); logLedger('refund', `مرتجع #${inv.code} - ${inv.merchName}`, cash, todayISO()); }
+      state.returns.unshift({ id: 'ret_' + Date.now(), invId: inv.id, code: inv.code, merchName: inv.merchName, amount, credit, cash, iso: todayISO(), items: ret.map(r => ({ name: r.it.name, qty: r.q, unit: r.it.unit })) });
+      await pushCloudState();
+      renderInvHistory(); renderWarehouse(); renderDueReminders(); updateToolsBadge();
+      renderTools();
+    }
+
+    // ---- trash / undo ----
+    function showUndo(msg, id) {
+      const t = document.getElementById('undoToast');
+      document.getElementById('undoMsg').textContent = msg;
+      document.getElementById('undoBtn').onclick = () => { t.classList.add('hidden'); restoreTrash(id); };
+      t.classList.remove('hidden');
+      clearTimeout(window._undoT); window._undoT = setTimeout(() => t.classList.add('hidden'), 9000);
+    }
+    function stashDeleted(kind, snap) {
+      const id = 'tr_' + Date.now();
+      state.trash.unshift({ id, kind, data: snap, at: todayISO() });
+      state.trash = state.trash.slice(0, 50);
+      return id;
+    }
+    const _delInv = deleteInvoice, _delPur = deletePurchase;
+    deleteInvoice = async function (id) {
+      const t = state.invoices.find(x => String(x.id) === String(id));
+      const snap = t ? JSON.parse(JSON.stringify(t)) : null;
+      await _delInv(id);
+      if (snap && !state.invoices.some(x => String(x.id) === String(id))) {
+        const tid = stashDeleted('inv', snap); await pushCloudState(); showUndo('تم حذف الفاتورة #' + snap.code, tid);
+      }
+    };
+    deletePurchase = async function (id) {
+      const t = state.purchases.find(x => String(x.id) === String(id));
+      const snap = t ? JSON.parse(JSON.stringify(t)) : null;
+      await _delPur(id);
+      if (snap && !state.purchases.some(x => String(x.id) === String(id))) {
+        const tid = stashDeleted('pur', snap); await pushCloudState(); showUndo('تم حذف فاتورة الشراء #' + snap.code, tid);
+      }
+    };
+    async function restoreTrash(tid) {
+      const i = state.trash.findIndex(x => x.id === tid);
+      if (i === -1) return;
+      const { kind, data } = state.trash[i];
+      if (kind === 'inv') {
+        state.invoices.unshift(data); applyStockDelta(data.items || [], -1);
+        if ((parseFloat(data.paid) || 0) > 0) { setBalance(getBalance() + parseFloat(data.paid)); logLedger('sale', `استرجاع #${data.code} - ${data.merchName}`, parseFloat(data.paid), data.iso); }
+      } else {
+        state.purchases.unshift(data); applyStockDelta(data.items || [], +1);
+        if ((parseFloat(data.paid) || 0) > 0) { setBalance(getBalance() - parseFloat(data.paid)); logLedger('purchase', `استرجاع فاتورة شراء #${data.code}`, parseFloat(data.paid), data.iso); }
+      }
+      state.trash.splice(i, 1);
+      await pushCloudState();
+      renderInvHistory(); renderPurHistory(); renderWarehouse(); renderDueReminders();
+      if (activePageName === 'finance') renderFinance();
+      if (!document.getElementById('toolsModal').classList.contains('hidden')) renderTools();
+    }
+    function tTrash() {
+      if (!state.trash.length) return '<p class="text-center text-slate-400 py-4">لا توجد فواتير محذوفة</p>';
+      return state.trash.map(x => `<div class="flex items-center justify-between bg-slate-50 rounded-lg px-2.5 py-2 font-bold"><span>${x.kind === 'inv' ? 'بيع' : 'شراء'} #${x.data.code} - ${esc(x.data.merchName || x.data.supplier)} (${F2(x.data.grandTotal)})</span><button type="button" onclick="restoreTrash('${x.id}')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg">استرجاع</button></div>`).join('');
+    }
+  
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
   </script>
+
+<div id="toolsModal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 items-end sm:items-center justify-center">
+  <div class="bg-white w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col">
+    <div class="p-3 border-b flex items-center justify-between">
+      <p class="font-extrabold text-slate-900">أدوات وتقارير</p>
+      <button type="button" onclick="closeTools()" class="text-xs font-bold bg-slate-200 px-3 py-1.5 rounded-lg">إغلاق</button>
+    </div>
+    <div id="toolsTabs" class="flex gap-1 p-2 overflow-x-auto text-[11px] font-bold"></div>
+    <div id="toolsBody" class="p-3 overflow-y-auto space-y-3 text-xs"></div>
+  </div>
+</div>
+<div id="undoToast" class="hidden fixed bottom-20 inset-x-3 z-[80] bg-slate-900 text-white rounded-2xl p-3 text-xs font-bold flex items-center justify-between shadow-xl">
+  <span id="undoMsg"></span><button type="button" id="undoBtn" class="bg-amber-500 px-3 py-1.5 rounded-lg font-extrabold">تراجع</button>
+</div>
 </body>
 </html>
