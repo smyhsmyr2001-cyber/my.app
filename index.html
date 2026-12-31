@@ -159,11 +159,12 @@
       </div>
 
       <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
-        <input type="text" id="authUsername" required placeholder="اسم المستخدم" class="w-full p-3 border border-slate-300 rounded-xl text-sm">
-        <input type="password" id="authPassword" required placeholder="كلمة المرور" class="w-full p-3 border border-slate-300 rounded-xl text-sm">
+        <input type="email" id="authUsername" dir="ltr" autocomplete="email" required placeholder="البريد الإلكتروني" class="w-full p-3 border border-slate-300 rounded-xl text-sm text-left">
+        <input type="password" id="authPassword" autocomplete="current-password" required placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full p-3 border border-slate-300 rounded-xl text-sm">
         <button type="submit" id="authSubmitBtn" class="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-xl font-bold text-sm shadow">دخول</button>
       </form>
 
+      <button type="button" onclick="resetPasswordMail()" class="w-full text-[11px] font-bold text-blue-700">نسيت كلمة المرور؟</button>
       <p id="authStatusMsg" class="text-[11px] text-center text-slate-500"></p>
     </div>
   </div>
@@ -1144,6 +1145,9 @@
   <script>
     const FIREBASE_DB_URL = 'https://samih-a143f-default-rtdb.firebaseio.com';
 
+    const FIREBASE_API_KEY = 'AIzaSyAQGWziUS61UM3MVfdij_HR9VCJd-_5SSg';
+    const SESSION_KEY2 = 'dist_v14_session';
+    let authSession = null;
     const SESSION_KEY = 'dist_v13_session';
     const ARABIC_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
@@ -1232,16 +1236,51 @@
       return FIREBASE_DB_URL && !FIREBASE_DB_URL.includes('YOUR-PROJECT-ID');
     }
 
+    async function fbAuth(endpoint, body) {
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=${FIREBASE_API_KEY}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const j = await r.json();
+      if (!r.ok) { const e = new Error((j.error && j.error.message) || 'AUTH_ERROR'); e.code = e.message; throw e; }
+      return j;
+    }
+
+    function persistSession() {
+      if (!authSession) return;
+      localStorage.setItem(SESSION_KEY2, JSON.stringify({ uid: authSession.uid, email: authSession.email, refreshToken: authSession.refreshToken }));
+    }
+
+    async function getIdToken() {
+      if (!authSession) return null;
+      if (authSession.idToken && Date.now() < authSession.exp - 60000) return authSession.idToken;
+      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(authSession.refreshToken)
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error('SESSION_EXPIRED');
+      authSession.idToken = j.id_token;
+      authSession.exp = Date.now() + (parseInt(j.expires_in, 10) || 3600) * 1000;
+      if (j.refresh_token) authSession.refreshToken = j.refresh_token;
+      persistSession();
+      return authSession.idToken;
+    }
+
+    async function cloudUrl(path) {
+      const tok = await getIdToken();
+      return `${FIREBASE_DB_URL}/${path}.json` + (tok ? `?auth=${tok}` : '');
+    }
+
     async function cloudGet(path) {
       if (!isCloudConfigured()) return null;
-      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+      const res = await fetch(await cloudUrl(path));
       if (!res.ok) throw new Error('Cloud read failed (HTTP ' + res.status + ')');
       return await res.json();
     }
 
     async function cloudPut(path, payload) {
       if (!isCloudConfigured()) return false;
-      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+      const res = await fetch(await cloudUrl(path), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -1314,7 +1353,7 @@
         return;
       }
       try {
-        await cloudPut(`accounts/${currentUserKey}/data`, state);
+        await cloudPut(`users/${currentUserKey}/data`, state);
         document.getElementById('userSyncBar').textContent = `${currentUsername} • متزامن`;
       } catch (e) {
         document.getElementById('userSyncBar').textContent = `${currentUsername} • تعذر المزامنة`;
@@ -1326,7 +1365,7 @@
     async function pullCloudState(forceRender = true) {
       if (!currentUserKey || !isCloudConfigured() || isDirtySaving) return;
       try {
-        const remoteRaw = await cloudGet(`accounts/${currentUserKey}/data`);
+        const remoteRaw = await cloudGet(`users/${currentUserKey}/data`);
         if (!remoteRaw) return;
         const remote = normalizeStateObject(remoteRaw);
         const local = normalizeStateObject(state);
@@ -1366,79 +1405,77 @@
       URL.revokeObjectURL(url);
     }
 
+    function authErrorText(err) {
+      const c = String((err && (err.code || err.message)) || '');
+      if (c.includes('EMAIL_EXISTS')) return 'هذا البريد مسجل بالفعل. استخدم "دخول".';
+      if (c.includes('INVALID_LOGIN_CREDENTIALS') || c.includes('INVALID_PASSWORD') || c.includes('EMAIL_NOT_FOUND')) return 'البريد أو كلمة المرور غير صحيحة.';
+      if (c.includes('WEAK_PASSWORD')) return 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.';
+      if (c.includes('INVALID_EMAIL')) return 'صيغة البريد الإلكتروني غير صحيحة.';
+      if (c.includes('TOO_MANY_ATTEMPTS')) return 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.';
+      if (c.includes('USER_DISABLED')) return 'هذا الحساب موقوف.';
+      if (c.includes('OPERATION_NOT_ALLOWED')) return 'تسجيل الدخول بالبريد غير مفعّل في Firebase.';
+      return 'تعذر الاتصال بالخادم. تأكد من الإنترنت. (' + (c || 'خطأ شبكة') + ')';
+    }
+
+    async function resetPasswordMail() {
+      const email = document.getElementById('authUsername').value.trim().toLowerCase();
+      const msg = document.getElementById('authStatusMsg');
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'اكتب بريدك في الخانة أولاً ثم اضغط "نسيت كلمة المرور".'; msg.className = 'text-[11px] text-center text-rose-600 font-bold'; return; }
+      try {
+        await fbAuth('sendOobCode', { requestType: 'PASSWORD_RESET', email });
+        msg.textContent = 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك.';
+        msg.className = 'text-[11px] text-center text-emerald-700 font-bold';
+      } catch (err) { msg.textContent = authErrorText(err); msg.className = 'text-[11px] text-center text-rose-600 font-bold'; }
+    }
+
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      const rawUser = document.getElementById('authUsername').value.trim();
+      const email = document.getElementById('authUsername').value.trim().toLowerCase();
       const pass = document.getElementById('authPassword').value;
       const msg = document.getElementById('authStatusMsg');
-      const ukey = sanitizeUsername(rawUser);
+      const bad = t => { msg.textContent = t; msg.className = 'text-[11px] text-center text-rose-600 font-bold'; };
 
-      if (!ukey || pass.length < 3) {
-        msg.textContent = 'أدخل اسم مستخدم وكلمة مرور 3 أحرف على الأقل.';
-        msg.className = 'text-[11px] text-center text-rose-600 font-bold';
-        return;
-      }
-
-      const passHash = await hashSecret(pass);
+      if (!/^\S+@\S+\.\S+$/.test(email)) return bad('اكتب بريداً إلكترونياً صحيحاً.');
+      if (pass.length < 6) return bad('كلمة المرور 6 أحرف على الأقل.');
       msg.textContent = 'جاري التحقق...';
       msg.className = 'text-[11px] text-center text-blue-700 font-bold';
 
+      let j;
       try {
-        const authRec = await cloudGet(`accounts/${ukey}/auth`);
-        if (authMode === 'register') {
-          if (authRec) {
-            msg.textContent = 'اسم المستخدم مسجل بالفعل.';
-            msg.className = 'text-[11px] text-center text-rose-600 font-bold';
-            return;
-          }
-          const fresh = normalizeStateObject({
-            balance: 0,
-            products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
-            merchants: [],
-            invoices: [],
-            purchases: [],
-            expenses: [],
-            ledger: [],
-            updatedAt: Date.now()
-          });
-          await cloudPut(`accounts/${ukey}/auth`, { username: rawUser, passHash, createdAt: Date.now() });
-          await cloudPut(`accounts/${ukey}/data`, fresh);
-          state = fresh;
+        j = await fbAuth(authMode === 'register' ? 'signUp' : 'signInWithPassword', { email, password: pass, returnSecureToken: true });
+      } catch (err) { return bad(authErrorText(err)); }
+
+      authSession = { uid: j.localId, email, refreshToken: j.refreshToken, idToken: j.idToken, exp: Date.now() + (parseInt(j.expiresIn, 10) || 3600) * 1000 };
+      persistSession();
+      const uid = j.localId;
+      let isFresh = false;
+
+      try {
+        const remoteData = await cloudGet(`users/${uid}/data`);
+        const localSaved = loadLocalState(uid);
+        if (remoteData) {
+          const normRemote = normalizeStateObject(remoteData);
+          state = (!hasRichData(normRemote) && localSaved && hasRichData(localSaved)) ? localSaved : normRemote;
+        } else if (localSaved) {
+          state = localSaved;
         } else {
-          if (!authRec || authRec.passHash !== passHash) {
-            msg.textContent = 'بيانات الدخول غير صحيحة.';
-            msg.className = 'text-[11px] text-center text-rose-600 font-bold';
-            return;
-          }
-          const remoteData = await cloudGet(`accounts/${ukey}/data`);
-          const localSaved = loadLocalState(ukey);
-          if (remoteData) {
-            const normRemote = normalizeStateObject(remoteData);
-            state = (!hasRichData(normRemote) && localSaved && hasRichData(localSaved)) ? localSaved : normRemote;
-          } else if (localSaved) {
-            state = localSaved;
-          } else {
-            state = normalizeStateObject({ updatedAt: Date.now() });
-          }
+          state = normalizeStateObject({ balance: 0, products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)), merchants: [], invoices: [], purchases: [], expenses: [], ledger: [], updatedAt: Date.now() });
+          isFresh = true;
         }
       } catch (err) {
-        const localFallback = loadLocalState(ukey);
+        const localFallback = loadLocalState(uid);
         if (localFallback) {
           state = localFallback;
-          msg.textContent = 'تم الدخول محلياً (تعذر الاتصال بالسحابة مؤقتاً).';
-          msg.className = 'text-[11px] text-center text-amber-700 font-bold';
         } else {
-          msg.textContent = 'تعذر الاتصال بقاعدة البيانات السحابية. (' + (err && err.message ? err.message : 'خطأ شبكة') + ')  — 401/403 معناها قواعد Firebase مقفولة، وخطأ شبكة معناه مفيش إنترنت أو الرابط محجوب.';
-          msg.className = 'text-[11px] text-center text-rose-600 font-bold';
-          return;
+          return bad('تم تسجيل الدخول لكن تعذرت قراءة البيانات. (' + (err.message || 'خطأ') + ')');
         }
       }
 
-      currentUserKey = ukey;
-      currentUsername = rawUser;
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ ukey, username: rawUser }));
+      currentUserKey = uid;
+      currentUsername = email;
       saveLocalState();
       enterApp();
+      if (isFresh) { await pushCloudState(); openTools('migrate'); }
     }
 
     function enterApp() {
@@ -1454,6 +1491,8 @@
     function logoutUser() {
       if (syncTimer) clearInterval(syncTimer);
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY2);
+      authSession = null;
       currentUserKey = '';
       currentUsername = '';
       document.getElementById('appShell').classList.add('hidden');
@@ -3995,18 +4034,19 @@
 
     (async function boot() {
       try {
-        const rawSess = localStorage.getItem(SESSION_KEY);
+        const rawSess = localStorage.getItem(SESSION_KEY2);
         if (rawSess) {
           const sess = JSON.parse(rawSess);
-          if (sess && sess.ukey) {
-            currentUserKey = sess.ukey;
-            currentUsername = sess.username || sess.ukey;
+          if (sess && sess.uid && sess.refreshToken) {
+            authSession = { uid: sess.uid, email: sess.email, refreshToken: sess.refreshToken, idToken: null, exp: 0 };
+            currentUserKey = sess.uid;
+            currentUsername = sess.email || sess.uid;
             const localSaved = loadLocalState(currentUserKey);
             if (localSaved) state = localSaved;
 
             if (isCloudConfigured()) {
               try {
-                const remoteRaw = await cloudGet(`accounts/${currentUserKey}/data`);
+                const remoteRaw = await cloudGet(`users/${currentUserKey}/data`);
                 if (remoteRaw) {
                   const normRemote = normalizeStateObject(remoteRaw);
                   if (!hasRichData(normRemote) && hasRichData(state)) {
@@ -4052,10 +4092,10 @@
       updateToolsBadge();
     }
     function renderTools() {
-      const tabs = [['daily', 'يومي'], ['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات']];
+      const tabs = [['daily', 'يومي'], ['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات'], ['migrate', 'نقل بيانات']];
       document.getElementById('toolsTabs').innerHTML = tabs.map(([k, l]) =>
         `<button type="button" onclick="openTools('${k}')" class="px-3 py-1.5 rounded-lg whitespace-nowrap ${toolsTab === k ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'}">${l}</button>`).join('');
-      const fn = { daily: tDaily, reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash }[toolsTab];
+      const fn = { daily: tDaily, reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash, migrate: tMigrate }[toolsTab];
       document.getElementById('toolsBody').innerHTML = fn();
     }
 
@@ -4385,6 +4425,86 @@
       const lines = d.rows.map(r => `• ${r.name}: ${Number(r.qty.toFixed(2))} ${dailyUnit(r.unit)} | شراء ${F2(r.cost)} | بيع ${F2(r.sales)} | ربح ${F2(r.sales - r.cost)}`);
       const txt = `التقرير اليومي ${dailyDate}\n${'-'.repeat(22)}\n${lines.join('\n')}\n${'-'.repeat(22)}\nإجمالي الشراء: ${F2(d.cost)}\nإجمالي البيع: ${F2(d.sales)}\nصافي الربح: ${F2(d.netProfit)}\nالمحصّل: ${F2(d.paid)} | الآجل: ${F2(d.credit)}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    }
+  
+    // ================= Migration from the old (username) accounts =================
+    function oldLocalAccounts() {
+      const out = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('dist_v13_acc_')) continue;
+        try {
+          const s = normalizeStateObject(JSON.parse(localStorage.getItem(k)));
+          out.push({ k, name: k.replace('dist_v13_acc_', ''), inv: s.invoices.length, mer: s.merchants.length, bal: s.balance });
+        } catch (e) {}
+      }
+      return out.sort((a, b) => b.inv - a.inv);
+    }
+    async function adoptState(raw) {
+      const incoming = normalizeStateObject(raw);
+      if (hasRichData(state) && !confirm('هذا الحساب فيه بيانات بالفعل، وسيتم استبدالها ببيانات النسخة القديمة. متابعة؟')) return false;
+      state = incoming;
+      state.updatedAt = Date.now();
+      await pushCloudState();
+      if (typeof refreshActiveView === 'function') refreshActiveView();
+      if (typeof renderHomeDashboard === 'function') renderHomeDashboard();
+      alert(`تم نقل البيانات: ${state.invoices.length} فاتورة، ${state.merchants.length} تاجر، رصيد ${Number(state.balance).toFixed(2)} ج.م`);
+      return true;
+    }
+    async function migrateLocal(k) {
+      try { if (await adoptState(JSON.parse(localStorage.getItem(k)))) renderTools(); } catch (e) { alert('تعذر قراءة النسخة المحفوظة.'); }
+    }
+    async function migrateOldCloud() {
+      const u = document.getElementById('migUser').value.trim(), p = document.getElementById('migPass').value;
+      if (!u || !p) return alert('اكتب اسم المستخدم القديم وكلمة المرور القديمة.');
+      const ukey = sanitizeUsername(u);
+      try {
+        const auth = await cloudGet(`accounts/${ukey}/auth`);
+        if (!auth || auth.passHash !== await hashSecret(p)) return alert('بيانات الحساب القديم غير صحيحة.');
+        const data = await cloudGet(`accounts/${ukey}/data`);
+        if (!data) return alert('لا توجد بيانات لهذا الحساب.');
+        if (await adoptState(data)) renderTools();
+      } catch (e) {
+        alert('تعذرت القراءة من السحابة (' + e.message + '). لو القواعد اتقفلت استخدم "استيراد من ملف".');
+      }
+    }
+    function importBackupFile(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const j = JSON.parse(r.result);
+          let data = null;
+          if (j.data && typeof j.data === 'object' && (j.data.invoices || j.data.merchants)) data = j.data;
+          else if (j.accounts) {
+            let best = -1;
+            Object.values(j.accounts).forEach(a => { const n = a && a.data && Array.isArray(a.data.invoices) ? a.data.invoices.length : -1; if (n > best) { best = n; data = a.data; } });
+          } else if (j.invoices || j.merchants) data = j;
+          if (!data) return alert('الملف غير مطابق لنسخة احتياطية.');
+          if (await adoptState(data)) renderTools();
+        } catch (e) { alert('تعذرت قراءة الملف.'); }
+      };
+      r.readAsText(f);
+    }
+    function tMigrate() {
+      const locals = oldLocalAccounts();
+      return `<p class="text-[11px] text-slate-600 font-bold leading-relaxed">انقل بيانات حسابك القديم (اسم المستخدم) إلى هذا الحساب الجديد (${esc(currentUsername)}). اختر طريقة واحدة.</p>
+        <div class="border rounded-xl p-2.5 space-y-1.5 bg-emerald-50 border-emerald-200">
+          <p class="font-extrabold text-emerald-800">1) من نسخة محفوظة على هذا الجهاز (الأسهل)</p>
+          ${locals.length ? locals.map(a => `<div class="flex items-center justify-between bg-white rounded-lg p-2"><span class="font-bold">${esc(a.name)}<br><span class="text-[10px] text-slate-500">${a.inv} فاتورة • ${a.mer} تاجر • ${Number(a.bal).toFixed(2)} ج.م</span></span><button type="button" onclick="migrateLocal('${esc(a.k)}')" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold">نقل</button></div>`).join('') : '<p class="text-slate-500">لا توجد نسخة قديمة على هذا الجهاز.</p>'}
+        </div>
+        <div class="border rounded-xl p-2.5 space-y-1.5">
+          <p class="font-extrabold">2) من الحساب القديم على السحابة</p>
+          <input id="migUser" dir="ltr" placeholder="اسم المستخدم القديم" class="w-full p-2 border rounded-lg text-left">
+          <input id="migPass" type="password" placeholder="كلمة المرور القديمة" class="w-full p-2 border rounded-lg">
+          <button type="button" onclick="migrateOldCloud()" class="w-full bg-slate-800 text-white py-2 rounded-lg font-bold">نقل من السحابة</button>
+        </div>
+        <div class="border rounded-xl p-2.5 space-y-1.5">
+          <p class="font-extrabold">3) استيراد من ملف نسخة احتياطية</p>
+          <p class="text-[10px] text-slate-500">ملف "نسخة احتياطية" من التطبيق أو ملف Export JSON من Firebase.</p>
+          <input type="file" accept=".json,application/json" onchange="importBackupFile(this)" class="w-full text-[11px]">
+        </div>`;
     }
   </script>
 
