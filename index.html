@@ -406,6 +406,7 @@
               <div class="flex gap-1.5">
                 <input type="text" id="invBarcodeInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addByBarcode();}" placeholder="باركود الصنف..." class="flex-1 p-2 border border-blue-300 rounded-xl bg-white text-xs">
                 <button type="button" onclick="addByBarcode()" class="bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-bold">إضافة</button>
+                <button type="button" onclick="openCameraScanner('inv')" class="bg-purple-700 hover:bg-purple-800 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1"><svg class="w-4 h-4"><use href="#ico-barcode"></use></svg>مسح</button>
               </div>
               <input type="text" id="invSearchInput" oninput="renderInvPicker()" placeholder="بحث باسم الصنف..." class="w-full p-2 border border-slate-300 rounded-xl bg-white text-xs">
               <div id="invPickerList" class="max-h-40 overflow-y-auto space-y-1.5 pt-1"></div>
@@ -1044,6 +1045,13 @@
       </div>
       <video id="camVideo" playsinline autoplay muted class="w-full h-56 bg-black rounded-xl object-cover"></video>
       <p id="camStatus" class="text-[11px] text-slate-600 text-center">وجّه الكاميرا نحو الباركود...</p>
+      <div id="camLinkBox" class="hidden space-y-1.5 bg-amber-50 border border-amber-200 rounded-xl p-2">
+        <p id="camLinkMsg" class="text-[11px] font-bold text-amber-900"></p>
+        <div class="flex gap-1.5">
+          <select id="camLinkSelect" class="flex-1 min-w-0 p-1.5 border rounded-lg text-[11px] font-bold bg-white"></select>
+          <button type="button" onclick="linkScannedBarcode()" class="bg-amber-600 text-white px-3 rounded-lg text-[11px] font-bold">ربط وإضافة</button>
+        </div>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeCameraScanner();document.getElementById('barcodePhotoInput').click()" class="bg-purple-700 text-white py-2 rounded-xl text-xs font-bold">التقاط صورة</button>
         <button type="button" onclick="closeCameraScanner()" class="bg-slate-700 text-white py-2 rounded-xl text-xs font-bold">إلغاء</button>
@@ -1760,37 +1768,37 @@
       const btn = document.getElementById('gpsBtn');
       const msg = document.getElementById('gpsMsg');
       const input = document.getElementById('merchLocInput');
+      const say = (text, cls) => { msg.textContent = text; msg.className = 'text-[11px] font-bold ' + cls; };
+      const wv = /; wv\)/.test(navigator.userAgent);
 
-      if (!navigator.geolocation) {
-        msg.textContent = 'GPS غير مدعوم هنا؛ اضغط "خرائط جوجل" وانسخ الإحداثيات أو الرابط.';
-        msg.className = 'text-[11px] text-rose-600 font-bold';
-        return;
-      }
+      if (!navigator.geolocation) return say('GPS غير مدعوم هنا؛ استخدم "خرائط جوجل" والصق الإحداثيات أو الرابط.', 'text-rose-600');
+      if (!window.isSecureContext) return say('الموقع يحتاج فتح التطبيق عبر رابط https.', 'text-rose-600');
 
       btn.disabled = true;
-      msg.textContent = 'جاري الالتقاط...';
-      msg.className = 'text-[11px] text-blue-700 font-bold';
+      say('جاري الالتقاط... (تأكد أن GPS شغال في الهاتف)', 'text-blue-700');
 
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          input.value = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-          btn.disabled = false;
-          msg.textContent = `تم الالتقاط (${lat}, ${lng})`;
-          msg.className = 'text-[11px] text-emerald-700 font-bold';
-        },
-        err => {
-          btn.disabled = false;
-          let reason = 'تعذر تحديد الموقع بسبب الإذن.';
-          if (err.code === 1) reason = 'إذن الموقع مقفول؛ افتح "خرائط جوجل" واضغط مطولاً على المكان وانسخ الإحداثيات هنا.';
-          else if (err.code === 2) reason = 'إشارة الموقع غير متاحة؛ استخدم "خرائط جوجل" والصق الإحداثيات.';
-          else if (err.code === 3) reason = 'انتهت المهلة؛ استخدم "خرائط جوجل" والصق الإحداثيات.';
-          msg.textContent = reason;
-          msg.className = 'text-[11px] text-rose-600 font-bold';
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-      );
+      const ok = pos => {
+        const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+        input.value = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+        btn.disabled = false;
+        say(`تم الالتقاط (${lat}, ${lng}) • الدقة ${Math.round(pos.coords.accuracy)} متر`, 'text-emerald-700');
+      };
+      const fail = err => {
+        btn.disabled = false;
+        let reason = 'تعذر تحديد الموقع.';
+        if (err.code === 1) reason = wv
+          ? 'أنت فاتح التطبيق من داخل تطبيق مغلّف لا يسمح بالموقع. افتحه من كروم مباشرة.'
+          : 'إذن الموقع مقفول. في كروم: ⋮ ← معلومات (i) ← الأذونات ← الموقع ← سماح، وفعّل GPS في الهاتف.';
+        else if (err.code === 2) reason = 'إشارة الموقع غير متاحة. فعّل GPS وجرّب في مكان مفتوح، أو استخدم "خرائط جوجل".';
+        else if (err.code === 3) reason = 'انتهت المهلة. جرّب مرة أخرى في مكان مفتوح.';
+        say(reason, 'text-rose-600');
+      };
+
+      navigator.geolocation.getCurrentPosition(ok, e => {
+        if (e.code === 1) return fail(e);
+        // محاولة ثانية بدقة أقل (شبكة/واي فاي) لو الـ GPS الدقيق مش متاح
+        navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
     }
 
     function openInputMap() {
@@ -2113,75 +2121,150 @@
     }
 
     // ================= CAMERA BARCODE SCANNER =================
-    function handleBarcodePhoto(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const inp = document.getElementById('prodBarcodeInput');
-      inp.focus();
-      alert('تم التقاط الصورة؛ اكتب رقم الباركود الظاهر على العلبة في الخانة فوراً.');
-      e.target.value = '';
+    let scanTarget = 'prod', zxingReader = null, lastScan = { code: '', at: 0 }, pendingCode = '';
+
+    function loadZXing() {
+      return new Promise((res, rej) => {
+        if (window.ZXing) return res();
+        const s = document.createElement('script');
+        s.src = 'zxing.min.js';
+        s.onload = res;
+        s.onerror = () => rej(new Error('تعذر تحميل قارئ الباركود'));
+        document.head.appendChild(s);
+      });
     }
 
-    async function openCameraScanner() {
+    function camMsg(text, cls) {
+      const s = document.getElementById('camStatus');
+      s.textContent = text;
+      s.className = 'text-[11px] text-center font-bold ' + (cls || 'text-slate-600');
+    }
+
+    function handleScannedCode(code) {
+      code = String(code || '').trim();
+      if (!code) return;
+      const now = Date.now();
+      if (code === lastScan.code && now - lastScan.at < 2500) return;
+      lastScan = { code, at: now };
+      if (navigator.vibrate) navigator.vibrate(80);
+
+      if (scanTarget === 'prod') {
+        document.getElementById('prodBarcodeInput').value = code;
+        closeCameraScanner();
+        return;
+      }
+      const p = state.products.find(x => String(x.barcode || '').trim() === code);
+      if (p) {
+        document.getElementById('camLinkBox').classList.add('hidden');
+        addDraftProduct(p.id);
+        camMsg('✓ تمت إضافة: ' + p.name + ' — وجّه الكاميرا للصنف التالي أو اضغط إغلاق', 'text-emerald-700');
+      } else {
+        pendingCode = code;
+        document.getElementById('camLinkMsg').textContent = 'الباركود ' + code + ' غير مسجل. اختر الصنف لربطه به:';
+        document.getElementById('camLinkSelect').innerHTML = state.products.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+        document.getElementById('camLinkBox').classList.remove('hidden');
+        camMsg('باركود جديد: ' + code, 'text-amber-700');
+      }
+    }
+
+    async function linkScannedBarcode() {
+      const id = document.getElementById('camLinkSelect').value;
+      const p = state.products.find(x => String(x.id) === String(id));
+      if (!p || !pendingCode) return;
+      p.barcode = pendingCode;
+      await pushCloudState();
+      document.getElementById('camLinkBox').classList.add('hidden');
+      addDraftProduct(p.id);
+      camMsg('✓ تم الربط وإضافة: ' + p.name, 'text-emerald-700');
+      pendingCode = '';
+      lastScan = { code: '', at: 0 };
+    }
+
+    async function handleBarcodePhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      e.target.value = '';
+      const url = URL.createObjectURL(file);
+      try {
+        await loadZXing();
+        const r = new ZXing.BrowserMultiFormatReader();
+        const res = await r.decodeFromImageUrl(url);
+        handleScannedCode(res.getText());
+        if (scanTarget === 'prod') return;
+      } catch (err) {
+        alert('لم أستطع قراءة الباركود من الصورة. قرّب الكاميرا وتأكد من الإضاءة، أو اكتب الرقم يدوياً.');
+        document.getElementById('prodBarcodeInput').focus();
+      } finally { URL.revokeObjectURL(url); }
+    }
+
+    async function openCameraScanner(target) {
+      scanTarget = target === 'inv' ? 'inv' : 'prod';
+      lastScan = { code: '', at: 0 };
+      document.getElementById('camLinkBox').classList.add('hidden');
       const modal = document.getElementById('camModal');
       const video = document.getElementById('camVideo');
-      const status = document.getElementById('camStatus');
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('الكاميرا غير متاحة هنا. افتح التطبيق من متصفح كروم عبر رابط https.');
         document.getElementById('barcodePhotoInput').click();
         return;
       }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      status.textContent = 'جاري تشغيل الكاميرا...';
+      camMsg('جاري تشغيل الكاميرا...');
 
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
         video.srcObject = camStream;
         await video.play();
+      } catch (err) {
+        const wv = /; wv\)/.test(navigator.userAgent);
+        camMsg(wv
+          ? 'أنت فاتح التطبيق من داخل تطبيق مغلّف لا يسمح بالكاميرا. افتحه من كروم مباشرة.'
+          : 'إذن الكاميرا مقفول. في كروم: ⋮ ← معلومات (i) ← الأذونات ← الكاميرا ← سماح. أو اضغط "التقاط صورة".', 'text-rose-600');
+        return;
+      }
 
-        if ('BarcodeDetector' in window) {
-          const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
-          status.textContent = 'وجّه الكاميرا نحو الباركود...';
-
+      camMsg('وجّه الكاميرا نحو الباركود...');
+      let started = false;
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf', 'qr_code'] });
           const scanStep = async () => {
             if (!camStream) return;
             try {
               const codes = await detector.detect(video);
-              if (codes && codes.length > 0 && codes[0].rawValue) {
-                document.getElementById('prodBarcodeInput').value = codes[0].rawValue;
-                closeCameraScanner();
-                alert('الباركود: ' + codes[0].rawValue);
-                return;
-              }
+              if (codes && codes.length > 0 && codes[0].rawValue) handleScannedCode(codes[0].rawValue);
             } catch (e) {}
-            camLoopId = requestAnimationFrame(scanStep);
+            if (camStream) camLoopId = requestAnimationFrame(scanStep);
           };
           camLoopId = requestAnimationFrame(scanStep);
-        } else {
-          status.textContent = 'اضغط "التقاط صورة" أو اكتب الباركود يدوياً.';
+          started = true;
+        } catch (e) { started = false; }
+      }
+      if (!started) {
+        try {
+          camMsg('جاري تحميل قارئ الباركود...');
+          await loadZXing();
+          const hints = new Map();
+          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.ITF, ZXing.BarcodeFormat.QR_CODE]);
+          hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+          zxingReader = new ZXing.BrowserMultiFormatReader(hints, 300);
+          zxingReader.decodeFromStream(camStream, video, (result) => { if (result) handleScannedCode(result.getText()); });
+          camMsg('وجّه الكاميرا نحو الباركود...');
+        } catch (e) {
+          camMsg('تعذر تشغيل القارئ. اضغط "التقاط صورة" أو اكتب الباركود يدوياً.', 'text-rose-600');
         }
-      } catch (err) {
-        status.textContent = 'إذن الكاميرا مقفول؛ اضغط "التقاط صورة" لفتح كاميرا الهاتف أو اكتب الرقم يدوياً.';
       }
     }
 
     function closeCameraScanner() {
-      if (camLoopId) {
-        cancelAnimationFrame(camLoopId);
-        camLoopId = null;
-      }
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
+      if (camLoopId) { cancelAnimationFrame(camLoopId); camLoopId = null; }
+      if (zxingReader) { try { zxingReader.reset(); } catch (e) {} zxingReader = null; }
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
       const video = document.getElementById('camVideo');
       if (video) video.srcObject = null;
-
       const modal = document.getElementById('camModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
