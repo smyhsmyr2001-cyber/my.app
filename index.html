@@ -367,6 +367,14 @@
             </div>
           </button>
 
+          <button type="button" onclick="openTools('route')" class="icon-btn aspect-square bg-gradient-to-br from-sky-500 to-sky-800 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">🗺️</div>
+            <div>
+              <p class="text-xs font-extrabold leading-tight">خط سير اليوم</p>
+              <p class="text-[10px] text-sky-100 mt-0.5">خريطة • ترتيب • متابعة</p>
+            </div>
+          </button>
+
           <button type="button" onclick="dailyDate = todayISO(); openTools('daily')" class="icon-btn aspect-square bg-gradient-to-br from-amber-500 to-orange-700 text-white rounded-3xl p-3 shadow-md flex flex-col items-center justify-center text-center gap-2">
             <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">🧾</div>
             <div>
@@ -1045,6 +1053,17 @@
       </div>
       <video id="camVideo" playsinline autoplay muted class="w-full h-56 bg-black rounded-xl object-cover"></video>
       <p id="camStatus" class="text-[11px] text-slate-600 text-center">وجّه الكاميرا نحو الباركود...</p>
+      <div id="camQtyBox" class="hidden space-y-1.5 bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+        <p id="camQtyName" class="text-xs font-extrabold text-emerald-900"></p>
+        <div class="flex gap-1.5">
+          <input type="number" id="camQtyInput" inputmode="decimal" min="0" step="any" placeholder="الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmScanQty();}" class="flex-1 min-w-0 p-2 border-2 border-emerald-400 rounded-lg text-base font-extrabold text-center">
+          <select id="camQtyUnit" class="p-2 border rounded-lg text-xs font-bold bg-white"><option value="carton">كرتونة</option><option value="box">علبة</option></select>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="confirmScanQty()" class="bg-emerald-700 text-white py-2 rounded-lg text-xs font-extrabold">إضافة والتالي</button>
+          <button type="button" onclick="cancelScanQty()" class="bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-bold">تخطي</button>
+        </div>
+      </div>
       <div id="camLinkBox" class="hidden space-y-1.5 bg-amber-50 border border-amber-200 rounded-xl p-2">
         <p id="camLinkMsg" class="text-[11px] font-bold text-amber-900"></p>
         <div class="flex gap-1.5">
@@ -1203,6 +1222,7 @@
       trash: [],
       seq: {},
       profitAdj: 0,
+      routes: {},
       updatedAt: 0
     };
 
@@ -1316,6 +1336,7 @@
         trash: Array.isArray(src.trash) ? src.trash.slice(0, 50) : [],
         seq: (src.seq && typeof src.seq === 'object') ? src.seq : {},
         profitAdj: Number(src.profitAdj) || 0,
+        routes: (src.routes && typeof src.routes === 'object') ? src.routes : {},
         updatedAt: Number(src.updatedAt) || 0
       };
     }
@@ -2121,6 +2142,7 @@
     }
 
     // ================= CAMERA BARCODE SCANNER =================
+    let scanPaused = false, scanProd = null;
     let scanTarget = 'prod', zxingReader = null, lastScan = { code: '', at: 0 }, pendingCode = '';
 
     function loadZXing() {
@@ -2142,7 +2164,7 @@
 
     function handleScannedCode(code) {
       code = String(code || '').trim();
-      if (!code) return;
+      if (!code || scanPaused) return;
       const now = Date.now();
       if (code === lastScan.code && now - lastScan.at < 2500) return;
       lastScan = { code, at: now };
@@ -2156,8 +2178,7 @@
       const p = state.products.find(x => String(x.barcode || '').trim() === code);
       if (p) {
         document.getElementById('camLinkBox').classList.add('hidden');
-        addDraftProduct(p.id);
-        camMsg('✓ تمت إضافة: ' + p.name + ' — وجّه الكاميرا للصنف التالي أو اضغط إغلاق', 'text-emerald-700');
+        askScanQty(p);
       } else {
         pendingCode = code;
         document.getElementById('camLinkMsg').textContent = 'الباركود ' + code + ' غير مسجل. اختر الصنف لربطه به:';
@@ -2167,6 +2188,39 @@
       }
     }
 
+    function askScanQty(p) {
+      scanPaused = true;
+      scanProd = p;
+      document.getElementById('camQtyName').textContent = p.name + ' — كم الكمية؟';
+      document.getElementById('camQtyUnit').value = p.defaultUnit === 'box' ? 'box' : 'carton';
+      const inp = document.getElementById('camQtyInput');
+      inp.value = '';
+      document.getElementById('camQtyBox').classList.remove('hidden');
+      camMsg('اكتب الكمية ثم اضغط "إضافة والتالي"', 'text-emerald-700');
+      setTimeout(() => inp.focus(), 80);
+    }
+
+    function confirmScanQty() {
+      if (!scanProd) return;
+      const q = parseFloat(document.getElementById('camQtyInput').value);
+      if (!(q > 0)) { document.getElementById('camQtyInput').focus(); return; }
+      const unit = document.getElementById('camQtyUnit').value;
+      addDraftProduct(scanProd.id, q, unit);
+      camMsg(`✓ أُضيف ${q} ${unit === 'box' ? 'علبة' : 'كرتونة'} من ${scanProd.name} — وجّه الكاميرا للصنف التالي`, 'text-emerald-700');
+      document.getElementById('camQtyBox').classList.add('hidden');
+      scanProd = null;
+      scanPaused = false;
+      lastScan = { code: lastScan.code, at: Date.now() };
+    }
+
+    function cancelScanQty() {
+      document.getElementById('camQtyBox').classList.add('hidden');
+      scanProd = null;
+      scanPaused = false;
+      lastScan = { code: lastScan.code, at: Date.now() };
+      camMsg('تم التخطي — وجّه الكاميرا للصنف التالي');
+    }
+
     async function linkScannedBarcode() {
       const id = document.getElementById('camLinkSelect').value;
       const p = state.products.find(x => String(x.id) === String(id));
@@ -2174,8 +2228,7 @@
       p.barcode = pendingCode;
       await pushCloudState();
       document.getElementById('camLinkBox').classList.add('hidden');
-      addDraftProduct(p.id);
-      camMsg('✓ تم الربط وإضافة: ' + p.name, 'text-emerald-700');
+      askScanQty(p);
       pendingCode = '';
       lastScan = { code: '', at: 0 };
     }
@@ -2200,7 +2253,9 @@
     async function openCameraScanner(target) {
       scanTarget = target === 'inv' ? 'inv' : 'prod';
       lastScan = { code: '', at: 0 };
+      scanPaused = false; scanProd = null;
       document.getElementById('camLinkBox').classList.add('hidden');
+      document.getElementById('camQtyBox').classList.add('hidden');
       const modal = document.getElementById('camModal');
       const video = document.getElementById('camVideo');
 
@@ -2972,18 +3027,19 @@
       }).join('');
     }
 
-    function addDraftProduct(prodId) {
+    function addDraftProduct(prodId, qtyArg, unitArg) {
       const p = state.products.find(x => String(x.id) === String(prodId));
       if (!p) return;
+      const addQty = parseFloat(qtyArg) > 0 ? parseFloat(qtyArg) : 1;
       const upc = parseFloat(p.upc) || 6;
       const sellC = parseFloat(p.sellCarton) || 0;
       const costC = parseFloat(p.costCarton) || 0;
-      const unit = p.defaultUnit === 'box' ? 'box' : 'carton';
+      const unit = unitArg ? (unitArg === 'box' ? 'box' : 'carton') : (p.defaultUnit === 'box' ? 'box' : 'carton');
       const unitPrice = unit === 'carton' ? Number(sellC.toFixed(2)) : Number((sellC / upc).toFixed(2));
 
       const existing = draftItems.find(x => String(x.prodId) === String(p.id) && x.unit === unit);
       if (existing) {
-        existing.qty = Number((existing.qty + 1).toFixed(2));
+        existing.qty = Number((existing.qty + addQty).toFixed(2));
       } else {
         draftItems.push({
           uid: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -2993,7 +3049,7 @@
           costCarton: costC,
           sellCarton: sellC,
           unit,
-          qty: 1,
+          qty: addQty,
           unitPrice
         });
       }
@@ -4175,10 +4231,11 @@
       updateToolsBadge();
     }
     function renderTools() {
-      const tabs = [['daily', 'يومي'], ['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات'], ['migrate', 'نقل بيانات']];
+      if (typeof routeMap !== 'undefined' && routeMap) { try { routeMap.remove(); } catch (e) {} routeMap = null; }
+      const tabs = [['route', 'خط السير'], ['daily', 'يومي'], ['reports', 'تقارير'], ['aging', 'عمر الآجل'], ['returns', 'مرتجع'], ['stock', 'نواقص'], ['trash', 'المحذوفات'], ['migrate', 'نقل بيانات']];
       document.getElementById('toolsTabs').innerHTML = tabs.map(([k, l]) =>
         `<button type="button" onclick="openTools('${k}')" class="px-3 py-1.5 rounded-lg whitespace-nowrap ${toolsTab === k ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700'}">${l}</button>`).join('');
-      const fn = { daily: tDaily, reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash, migrate: tMigrate }[toolsTab];
+      const fn = { route: tRoute, daily: tDaily, reports: tReports, aging: tAging, returns: tReturns, stock: tStock, trash: tTrash, migrate: tMigrate }[toolsTab];
       document.getElementById('toolsBody').innerHTML = fn();
     }
 
@@ -4588,6 +4645,148 @@
           <p class="text-[10px] text-slate-500">ملف "نسخة احتياطية" من التطبيق أو ملف Export JSON من Firebase.</p>
           <input type="file" accept=".json,application/json" onchange="importBackupFile(this)" class="w-full text-[11px]">
         </div>`;
+    }
+  
+    // ================= Daily route: order, map, visited tracking =================
+    let routeMap = null;
+
+    function parseLatLng(loc) {
+      const m = String(loc || '').match(/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+      return m ? { lat: parseFloat(m[1]), lng: parseFloat(m[2]) } : null;
+    }
+    function haversineKm(a, b) {
+      const R = 6371, rad = x => x * Math.PI / 180;
+      const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+    function merchEffDay(m) {
+      if (m.visitDay !== '' && m.visitDay !== undefined && m.visitDay !== null) return Number(m.visitDay);
+      return m.nextVisit ? getWeekdayIndexFromISO(m.nextVisit) : null;
+    }
+    function routeDay() {
+      state.routes = state.routes || {};
+      const key = todayISO();
+      if (!state.routes[key]) {
+        state.routes[key] = { order: [], visited: {} };
+        Object.keys(state.routes).sort().slice(0, -45).forEach(k => delete state.routes[k]);
+      }
+      return state.routes[key];
+    }
+    function routeList() {
+      const rd = routeDay(), today = todayISO(), idx = getWeekdayIndexFromISO(today);
+      const due = state.merchants.filter(m => merchEffDay(m) === idx || (m.nextVisit && m.nextVisit <= today)).map(m => String(m.id));
+      const ids = [...rd.order.map(String), ...due, ...Object.keys(rd.visited)];
+      const seen = new Set(), out = [];
+      ids.forEach(id => { if (seen.has(id)) return; seen.add(id); const m = state.merchants.find(x => String(x.id) === id); if (m) out.push(m); });
+      return out;
+    }
+    async function routeSave(order) {
+      const rd = routeDay();
+      if (order) rd.order = order.map(m => String(m.id));
+      await pushCloudState();
+      renderTools();
+    }
+    function routeMove(id, dir) {
+      const list = routeList();
+      const i = list.findIndex(m => String(m.id) === String(id)), j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      routeSave(list);
+    }
+    function getPositionOnce(timeout) {
+      return new Promise(res => {
+        if (!navigator.geolocation) return res(null);
+        navigator.geolocation.getCurrentPosition(
+          p => res({ lat: Number(p.coords.latitude.toFixed(6)), lng: Number(p.coords.longitude.toFixed(6)) }),
+          () => res(null), { enableHighAccuracy: true, timeout: timeout || 6000, maximumAge: 30000 });
+      });
+    }
+    async function routeVisit(id) {
+      const rd = routeDay();
+      const pos = await getPositionOnce(5000);
+      rd.visited[String(id)] = Object.assign({ at: Date.now() }, pos || {});
+      rd.order = routeList().map(m => String(m.id));
+      await bumpVisit(id);
+      renderTools();
+    }
+    async function routeAutoOrder() {
+      const rd = routeDay(), list = routeList();
+      const done = list.filter(m => rd.visited[String(m.id)]);
+      const todo = list.filter(m => !rd.visited[String(m.id)]);
+      let withLoc = todo.filter(m => parseLatLng(m.loc)), noLoc = todo.filter(m => !parseLatLng(m.loc));
+      let cur = await getPositionOnce(7000);
+      if (!cur && withLoc.length) cur = parseLatLng(withLoc[0].loc);
+      const sorted = [];
+      while (withLoc.length && cur) {
+        let bi = 0, bd = Infinity;
+        withLoc.forEach((m, i) => { const d = haversineKm(cur, parseLatLng(m.loc)); if (d < bd) { bd = d; bi = i; } });
+        const m = withLoc.splice(bi, 1)[0]; sorted.push(m); cur = parseLatLng(m.loc);
+      }
+      routeSave([...done, ...sorted, ...noLoc]);
+    }
+    function routeNavigate() {
+      const rd = routeDay();
+      const pts = routeList().filter(m => !rd.visited[String(m.id)]).map(m => parseLatLng(m.loc)).filter(Boolean).slice(0, 9);
+      if (!pts.length) return alert('لا توجد محلات متبقية لها موقع.');
+      const s = p => `${p.lat},${p.lng}`;
+      let url = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + s(pts[pts.length - 1]);
+      if (pts.length > 1) url += '&waypoints=' + pts.slice(0, -1).map(s).join('%7C');
+      window.open(url, '_blank');
+    }
+    function loadLeaflet() {
+      return new Promise((res, rej) => {
+        if (window.L) return res();
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'leaflet.css'; document.head.appendChild(css);
+        const s = document.createElement('script'); s.src = 'leaflet.js'; s.onload = res; s.onerror = () => rej(new Error('leaflet')); document.head.appendChild(s);
+      });
+    }
+    async function drawRouteMap() {
+      const box = document.getElementById('routeMapBox');
+      if (!box) return;
+      const rd = routeDay(), list = routeList();
+      const pts = list.map((m, i) => ({ m, i, p: parseLatLng(m.loc) })).filter(x => x.p);
+      if (!pts.length) { box.innerHTML = '<p class="text-center text-slate-400 py-10 px-3">لا توجد محلات لها موقع. سجّل موقع التاجر من "تعديل" ← "التقاط الموقع".</p>'; return; }
+      try { await loadLeaflet(); } catch (e) { box.innerHTML = '<p class="text-center text-slate-400 py-10 px-3">الخريطة تحتاج إنترنت أول مرة. القائمة تحتها تعمل بدون إنترنت.</p>'; return; }
+      if (!document.getElementById('routeMapBox') || routeMap) return;
+      routeMap = L.map(box, { zoomControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(routeMap);
+      pts.forEach(({ m, i, p }) => {
+        const done = !!rd.visited[String(m.id)];
+        const icon = L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14],
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:${done ? '#059669' : '#dc2626'};color:#fff;font:800 13px sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)">${done ? '✓' : i + 1}</div>` });
+        L.marker([p.lat, p.lng], { icon }).addTo(routeMap).bindPopup(esc(m.name));
+      });
+      const planned = pts.map(x => [x.p.lat, x.p.lng]);
+      if (planned.length > 1) L.polyline(planned, { color: '#2563eb', weight: 3, dashArray: '6 6' }).addTo(routeMap);
+      const walked = Object.values(rd.visited).filter(v => v.lat !== undefined).sort((a, b) => a.at - b.at).map(v => [v.lat, v.lng]);
+      if (walked.length > 1) L.polyline(walked, { color: '#059669', weight: 4 }).addTo(routeMap);
+      routeMap.fitBounds(planned.concat(walked), { padding: [24, 24], maxZoom: 16 });
+      setTimeout(() => routeMap && routeMap.invalidateSize(), 120);
+    }
+    function tRoute() {
+      const rd = routeDay(), list = routeList();
+      const left = list.filter(m => !rd.visited[String(m.id)]).length;
+      setTimeout(drawRouteMap, 60);
+      if (!list.length) return '<p class="text-center text-slate-400 py-6">لا توجد زيارات لليوم</p>';
+      const rows = list.map((m, i) => {
+        const v = rd.visited[String(m.id)], hasLoc = !!parseLatLng(m.loc);
+        return `<div class="flex items-center gap-2 rounded-xl border p-2 ${v ? 'bg-emerald-50 border-emerald-200 opacity-80' : 'bg-white'}">
+          <span class="w-7 h-7 shrink-0 rounded-full ${v ? 'bg-emerald-600' : 'bg-rose-600'} text-white flex items-center justify-center font-extrabold">${v ? '✓' : i + 1}</span>
+          <div class="flex-1 min-w-0"><p class="font-extrabold truncate">${esc(m.name)}</p>
+            <p class="text-[10px] text-slate-500 truncate">${esc(m.area || '')}${hasLoc ? '' : ' • بدون موقع'}${v ? ' • ' + new Date(v.at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : ''}</p></div>
+          <div class="flex flex-col gap-1"><button type="button" onclick="routeMove('${m.id}',-1)" class="bg-slate-100 rounded px-2 text-[10px] leading-4">▲</button><button type="button" onclick="routeMove('${m.id}',1)" class="bg-slate-100 rounded px-2 text-[10px] leading-4">▼</button></div>
+          ${v ? '' : `<button type="button" onclick="routeVisit('${m.id}')" class="bg-emerald-600 text-white px-2.5 py-2 rounded-lg text-[11px] font-bold">تمت</button>`}
+        </div>`;
+      }).join('');
+      return `<div class="flex items-center justify-between"><p class="font-extrabold">${todayISO()}</p><p class="font-extrabold ${left ? 'text-rose-600' : 'text-emerald-600'}">${left ? 'فاضل ' + left + ' محل' : 'خلّصت كل المحلات ✅'}</p></div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="routeAutoOrder()" class="bg-sky-700 text-white py-2 rounded-lg font-bold">ترتيب تلقائي (الأقرب)</button>
+          <button type="button" onclick="routeNavigate()" class="bg-slate-800 text-white py-2 rounded-lg font-bold">ملاحة جوجل للباقي</button>
+        </div>
+        <div id="routeMapBox" class="w-full h-64 rounded-xl border bg-slate-100 overflow-hidden"></div>
+        <p class="text-[10px] text-slate-500">الأحمر: لسه • الأخضر: اتزار • الخط الأزرق المتقطع: الترتيب المخطط • الأخضر المتصل: مسارك الفعلي (بيتسجل عند "تمت")</p>
+        ${rows}`;
     }
   </script>
 
